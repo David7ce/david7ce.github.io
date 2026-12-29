@@ -68,10 +68,6 @@ const sections = await Promise.all(
         }
       </div>
     </div>
-    <script is:inline>
-      // With JavaScript the interactive list replaces this one; hide it meanwhile
-      document.querySelector('#apps [data-static]').hidden = true
-    </script>
   </main>
   <script is:inline type='module' src='/apps/app.js'></script>
 </BaseLayout>
