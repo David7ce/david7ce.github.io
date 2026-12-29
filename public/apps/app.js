@@ -6,6 +6,7 @@
    repo (código fuente)
    ext (true: servicio en la nube de terceros; sección aparte en Servidor, no se instala)
      pkg     {win, mac, arch, fedora, debian, suse, nixos, flatpak, snap}: "gestor:identificador"
+             (ubuntu y mint heredan de debian: solo se ponen si cambian; "" = sin paquete)
      status  {win, linux, mac, ios}: k disponible (por defecto en win), p a medias, x no disponible, r por revisar
      info    {linux|mac|ios: {note|alt}}   keep {how: critical|config|login, what}
      android, appstore, noplay (móvil)     image (servidor)
@@ -28,7 +29,9 @@ const SYS={ // st: clave de status; sin st, todo está disponible
  mac:{n:'macOS',s:'dv',st:'mac',tip:'Necesita Homebrew.'},
  arch:{pm:'pacman · yay',n:'Arch',s:'dv',st:'linux',lx:1,tip:'yay cubre los repositorios oficiales y AUR.',flat:'sudo pacman -S --needed flatpak'},
  fedora:{pm:'dnf',n:'Fedora',s:'dv',st:'linux',lx:1,tip:'Usa los repositorios de Fedora y RPM Fusion.',flat:'sudo dnf install https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm'},
- debian:{pm:'apt',n:'Debian',s:'dv',st:'linux',lx:1,tip:'Usa apt. En Ubuntu, cambia firefox-esr por firefox.',flat:'sudo apt install flatpak'},
+ debian:{pm:'apt',n:'Debian',s:'dv',st:'linux',lx:1,tip:'Usa apt.',flat:'sudo apt install flatpak'},
+ ubuntu:{pm:'apt',n:'Ubuntu',s:'dv',st:'linux',lx:1,base:'debian',img:'icons/ubuntu.svg',tip:'Nombres de Ubuntu 26.04. Algunas apps llegan como Snap.',flat:'sudo apt install flatpak'},
+ mint:{pm:'apt',n:'Mint',s:'dv',st:'linux',lx:1,base:'debian',img:'icons/linuxmint.svg',tip:'Nombres de Linux Mint 22.3.',flat:'sudo apt install flatpak'},
  suse:{pm:'zypper',n:'openSUSE',s:'dv',st:'linux',lx:1,tip:'Usa zypper.',flat:'sudo zypper install flatpak'},
  nixos:{pm:'nix',n:'NixOS',s:'dv',st:'linux',lx:1,tip:'Va en configuration.nix; después, sudo nixos-rebuild switch. Docker, VirtualBox, Steam y KDE Connect funcionan mejor activando su módulo.'},
  android:{n:'Android',s:'m'},ios:{n:'iOS',s:'m',st:'ios'},
@@ -38,7 +41,7 @@ const MGR=[ // orden en que salen en el comando: [gestor, varios, uno]
  ['pacman','sudo pacman -S --needed '],['aur','yay -S --needed '],['flatpak','flatpak install flathub '],['brew','brew install '],['cask','brew install --cask '],['nix','NIXPKGS_ALLOW_UNFREE=1 nix profile install --impure '],['snap','sudo snap install '],['pkg','pkg install ']];
 const REMOTE='flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo';
 // Con qué instalar en Linux. Lo que no esté ahí cae al gestor de la distro y después a Flatpak
-const SRC={native:{n:'La distro'},flatpak:{n:'Flatpak'},snap:{n:'Snap',pre:{arch:'yay -S --needed snapd && sudo systemctl enable --now snapd.socket',fedora:'sudo dnf install snapd && sudo ln -s /var/lib/snapd/snap /snap',debian:'sudo apt install snapd',suse:'# Snap en openSUSE: sigue https://snapcraft.io/docs/installing-snap-on-opensuse'}},
+const SRC={native:{n:'La distro'},flatpak:{n:'Flatpak'},snap:{n:'Snap',pre:{arch:'yay -S --needed snapd && sudo systemctl enable --now snapd.socket',fedora:'sudo dnf install snapd && sudo ln -s /var/lib/snapd/snap /snap',debian:'sudo apt install snapd',mint:'sudo mv /etc/apt/preferences.d/nosnap.pref /etc/apt/nosnap.pref.bak && sudo apt update && sudo apt install snapd',suse:'# Snap en openSUSE: sigue https://snapcraft.io/docs/installing-snap-on-opensuse'}},
  nix:{n:'Nix',pre:'sh <(curl -L https://nixos.org/nix/install) --daemon'}};
 const ST={k:'Disponible',p:'A medias',x:'No disponible',r:'Por revisar'},SG={k:'_k',p:'_p',x:'_off',r:'_r'};
 const KIND={gui:'Gráfica',cli:'Terminal',both:'Gráfica y terminal'},SIZE={L:'Ligera',M:'Media',P:'Pesada'},BY={az:'Nombre',c:'Categoría',p:'Peso'};
@@ -52,7 +55,7 @@ let sec=ok(ls('sec'),SEC,'d'),distro=LX.includes(ls('ds'))?ls('ds'):'fedora';
 const KEY={d:'to',m:'mo',v:'so'},DEF={d:'win',m:'android',v:'freebsd'};
 const saved=k=>SYS[ls(KEY[k])]?.s.includes(k)?ls(KEY[k]):DEF[k];
 let last={d:saved('d'),m:saved('m'),v:saved('v')},to=last[sec];
-let dir=ls('dir')=='-1'?-1:1,src=ok(ls('src'),SRC,'native'),lxo=false,by=ok(ls('by'),BY,'az'),fl=ok(ls('lic'),LIC,''),fs='',fc='',cur='',menu='',fopen=false;
+let dir=ls('dir')=='-1'?-1:1,src=ok(ls('src'),SRC,'native'),by=ok(ls('by'),BY,'az'),fl=ok(ls('lic'),LIC,''),fs='',fc='',cur='',menu='',fopen=false;
 
 /* ---------- Modelo ---------- */
 const same=(a,b)=>a.localeCompare(b,LANG,{sensitivity:'base'});
@@ -62,7 +65,8 @@ const S=()=>SYS[to];
 const stat=(o,t=to)=>{const x=SYS[t];if(!x.st||o.sec=='v')return'k';const s=o.status[x.st]||(t=='freebsd'?(o.pkg.freebsd?'k':'x'):x.def);return ST[s]?s:'r'};
 const size=o=>o.mb?(o.mb<100?'L':o.mb<=1000?'M':'P'):SIZE[o.size]?o.size:'L';
 const viaSrc=o=>src=='nix'?o.pkg.nixos:o.pkg[src];
-const pkg=(o,s=to)=>{const x=SYS[s];return x.lx&&s!='nixos'?(src!='native'&&viaSrc(o))||o.pkg[s]||o.pkg.flatpak||'':o.pkg[s]||''};
+const nat=(o,s)=>o.pkg[s]??(SYS[s].base?o.pkg[SYS[s].base]:undefined);
+const pkg=(o,s=to)=>{const x=SYS[s];return x.lx&&s!='nixos'?(src!='native'&&viaSrc(o))||nat(o,s)||o.pkg.flatpak||'':o.pkg[s]||''};
 const info=o=>{const i=S().st&&o.info?.[S().st]||{};return i.alt?T('Alternativa: {0}',T(i.alt)):/^En Fedora/.test(i.note||'')&&to!='fedora'?'':T(i.note||'')};
 const DEV={hide:'Ocultos',all:'Incluidos',only:'Solo'};
 let dev=ls('dev')=='1'?'all':ok(ls('dev'),DEV,'hide');
@@ -96,13 +100,14 @@ function draw(){
  $('fs').innerHTML=seg('','_all',T('Todas'),!fs,'st',num('s',()=>1))+seg('k','_k',T('Disponibles'),fs=='k','st',num('s',o=>stat(o)=='k'))+(idle?seg('off','_pause',T('Desactivadas'),fs=='off','st',idle):'');
  const pick=(m,g,t,x,on)=>`<button data-m="${m}"${on?' data-on':''}>${svg(g)}<span><small>${t}</small>${E(x)}</span>${m=='o'?'':svg('_c')}</button>`;
  $('pk').innerHTML=pick('c',fc||'_all',T('Categoría'),T(fc||'Todas'),fc)+pick('b','_g',T('Orden'),T(BY[by]))+`<button class="dir" data-m="o" aria-label="${T(dir>0?'Orden ascendente: invertir':'Orden descendente: invertir')}">${svg(dir>0?'_up':'_dn')}</button>`;
- const dk=(k,n,on,i)=>`<button data-to="${k}" aria-pressed="${on}">${ico('_'+i,'','',SYS[k].img)}${n}${SYS[k].pm?`<small>${SYS[k].pm}</small>`:''}</button>`;
- const lxb=d||sec=='v'?`<button data-lx aria-pressed="${!!S().lx}" aria-expanded="${lxo}" aria-controls="lx" aria-label="${T('Linux: {0}. Elegir distribución',SYS[distro].n)}">${ico('_'+(S().lx?distro:'linux'))}<span class="lbl">${S().lx?SYS[distro].n:'Linux'}${svg(lxo?'_c':'_up2')}</span></button>`:'';
- const btn=k=>dk(k,SYS[k].n,k==to,k);
+ const dk=(k,n,on,i=k,t=k)=>`<button data-to="${t}" aria-pressed="${on}">${ico('_'+i,'','',SYS[i]?.img)}<span>${n}</span></button>`;
+ const lxb=d||sec=='v'?dk('linux','Linux',!!S().lx,'linux',distro):'';
+ const btn=k=>dk(k,SYS[k].n,k==to);
  $('dk').innerHTML=sec=='v'?btn('freebsd')+lxb+['mac','win'].map(btn).join(''):opts(SYS).filter(([,x])=>x.s.includes(sec)&&!x.lx).map(([k])=>btn(k)).join('')+lxb;
  const on=[fl,fs,fc,!$('dv').hidden&&dev!='hide'].filter(Boolean).length;
  $('fbtn').innerHTML=`${svg('_flt')}<span>${T('Filtros')}</span>${on?`<b>${on}</b>`:''}`;$('fbtn').setAttribute('aria-expanded',fopen);$('flt').classList.toggle('open',fopen);
- const lx=$('lx'),up=lx.matches(':popover-open');if(lxo&&!up)lx.showPopover();if(!lxo&&up)lx.hidePopover();if(lxo)$('lx').innerHTML=`<div class="lxh"><h2>${T('Distribución de Linux')}</h2><button data-close aria-label="${T('Cerrar')}">${svg('_x')}</button></div><div class="di">${LX.map(k=>dk(k,SYS[k].n,k==to,k)).join('')}</div>`+sources();
+ $('lx').hidden=!S().lx;
+ $('lx').innerHTML=S().lx?`<div class="di" role="group" aria-label="${T('Distribución de Linux')}">${LX.map(k=>dk(k,SYS[k].n,k==to)).join('')}</div>`+sources():'';
  const live=L.filter(o=>!o.off),av=live.filter(o=>stat(o)=='k').length;
  $('sub').textContent=sec=='v'?T('Para un servidor o NAS con {0}',S().n):T('{0} de {1} en {2}',av,live.length,S().n);
  $('n').textContent=T(v.length==1?'{0} app':'{0} apps',v.length);
@@ -121,7 +126,7 @@ function fromUrl(){const p=new URLSearchParams(location.search),g=k=>p.get(k)||'
  sec=ok(g('s'),SEC,'d');to=last[sec]=SYS[g('os')]?.s.includes(sec)?g('os'):DEF[sec];if(SYS[to].lx)distro=to;
  fl=ok(g('lic'),LIC,'');fc=g('cat');fs=['k','off'].includes(g('st'))?g('st'):'';dev=ok(g('dev'),DEV,'hide');$('q').value=g('q')}
 
-const sources=()=>to=='nixos'?'':`<h2>${T('Instalar con')}</h2><div class="src">${opts(SRC).map(([k,x])=>`<button data-src="${k}" aria-pressed="${k==src}">${k=='native'?S().pm:x.n}</button>`).join('')}</div><p>${src=='native'?T('Usa los paquetes de {0}. Lo que falte, con Flatpak.',S().n):T('Primero {0}. Lo que falte, con los paquetes de {1} o Flatpak.',SRC[src].n,S().n)}</p>`;
+const sources=()=>to=='nixos'?'':`<div class="how"><h2>${T('Instalar con')}</h2><div class="src">${opts(SRC).map(([k,x])=>`<button data-src="${k}" aria-pressed="${k==src}">${k=='native'?S().pm:x.n}</button>`).join('')}</div></div><p>${src=='native'?T('Usa los paquetes de {0}. Lo que falte, con Flatpak.',S().n):T('Primero {0}. Lo que falte, con los paquetes de {1} o Flatpak.',SRC[src].n,S().n)}</p>`;
 
 /* ---------- Comandos ---------- */
 const one=p=>{const[m,...r]=p.split(':'),n=r.join(':'),g=MGR.find(x=>x[0]==m);return m=='nix'?(to=='nixos'?'nix profile install nixpkgs#':'NIXPKGS_ALLOW_UNFREE=1 nix profile install --impure nixpkgs#')+n:m=='snap-classic'?'sudo snap install --classic '+n:(g[2]||g[1])+n};
@@ -141,7 +146,7 @@ function install(){const r=command(),pre=prep();
  $('man').textContent=(r.man.length?T('A mano ({0}): {1}. ',r.man.length,r.man.join(', ')):'')+(r.skip?T('Fuera del comando por su estado: {0}.',r.skip):'')}
 
 /* ---------- Ficha ---------- */
-const row=(id,t,x)=>`<li>${ico('_'+id)}<span>${t}: ${x}</span></li>`;
+const row=(id,t,x)=>`<li>${ico('_'+id,'','',SYS[id]?.img)}<span>${t}: ${x}</span></li>`;
 function detail(){const o=ITEMS.find(x=>x.id==cur);if(!o){$('da').close();return}
  const s=stat(o),n=info(o),p=sec!='m'&&s=='k'?pkg(o):'',a=(u,t,g)=>u?`<a href="${E(u)}" target="_blank" rel="noopener">${svg(g)}${t}</a>`:'',ms=(o.pkg.win||'').slice(7);
  const box=(t,c)=>`<h3>${t}</h3><div class="cmd"><code>${E(c)}</code><button data-cp="${E(c)}" aria-label="${T('Copiar')}">${svg('_cp')}</button></div>`;
@@ -161,18 +166,15 @@ const copy=async t=>{try{await navigator.clipboard.writeText(t);say(T('Copiado')
 function bind(){
 const near=(e,a)=>e.target.closest(`[data-${a}]`)?.dataset[a];
 const redo=q=>{draw();document.querySelector(q)?.focus({preventScroll:true})};
-$('sec').onclick=e=>{const k=near(e,'sec');if(!k)return;sec=k;to=last[k];fs=fc='';lxo=false;ls('sec',k);redo(`[data-sec=${k}]`);scrollTo(0,0)};
+$('sec').onclick=e=>{const k=near(e,'sec');if(!k)return;sec=k;to=last[k];fs=fc='';ls('sec',k);redo(`[data-sec=${k}]`);scrollTo(0,0)};
 $('kd').onclick=e=>{const k=near(e,'kd');if(k===undefined)return;fl=k;ls('lic',k);redo(`[data-kd="${k}"]`)};
 $('fs').onclick=e=>{const k=near(e,'st');if(k===undefined)return;fs=fs==k?'':k;redo(`[data-st="${k}"]`)};
 const goTo=t=>{to=last[sec]=t;if(SYS[t].lx){distro=t;ls('ds',t)}ls(KEY[sec],t)};
-const shut=()=>{if(lxo){lxo=false;redo('[data-lx]')}};
 $('fbtn').onclick=()=>{fopen=!fopen;redo('#fbtn')};
-$('dk').onclick=e=>{const t=near(e,'to');if(t){lxo=false;if(fs!='off')fs='';goTo(t);redo(`#dk [data-to=${t}]`)}else if(e.target.closest('[data-lx]')){const on=S().lx;if(!on){if(fs!='off')fs='';goTo(distro)}lxo=!on||!lxo;redo('[data-lx]')}};
-const pickSrc=e=>{const k=near(e,'src');if(!k)return false;src=k;ls('src',k);return true};
-$('lx').onclick=e=>{const t=near(e,'to');if(t){goTo(t);lxo=false;redo('[data-lx]')}else if(e.target.closest('[data-close]'))shut();else if(pickSrc(e))redo(`#lx [data-src=${src}]`)};
-$('srcd').onclick=e=>{if(pickSrc(e)){draw();install();$('srcd').querySelector(`[data-src=${src}]`).focus()}};
-document.addEventListener('pointerdown',e=>{if(lxo&&!e.target.closest('#lx,#dk')){lxo=false;draw()}});
-document.addEventListener('keydown',e=>{if(e.key=='Escape')shut()});
+$('dk').onclick=e=>{const t=near(e,'to');if(t){if(fs!='off')fs='';goTo(t);redo(`#dk [data-to=${t}]`)}};
+ const pickSrc=e=>{const k=near(e,'src');if(!k)return false;src=k;ls('src',k);return true};
+$('lx').onclick=e=>{const t=near(e,'to');if(t){goTo(t);redo(`#lx [data-to=${t}]`)}else if(pickSrc(e))redo(`#lx [data-src=${src}]`)};
+ $('srcd').onclick=e=>{if(pickSrc(e)){draw();install();$('srcd').querySelector(`[data-src=${src}]`).focus()}};
 $('q').addEventListener('input',draw);
 $('dvs').onclick=e=>{const k=near(e,'dev');if(!k)return;dev=k;ls('dev',k);fc='';redo(`[data-dev=${k}]`)};
 $('pk').onclick=e=>{const m=near(e,'m');if(!m)return;if(m=='o'){dir=-dir;ls('dir',dir);redo('[data-m=o]');return}
@@ -200,14 +202,14 @@ $('da').addEventListener('close',()=>{const i=cur;cur='';[...document.querySelec
 const x=()=>`<button class="r" data-x aria-label="${T('Cerrar')}"></button>`;
 const shell=()=>`<div class="head"><div class="bar"><div><h1>${T('Mis apps')}</h1><p class="sub" id="sub"></p></div><button class="r" id="cmd" aria-label="${T('Comando de instalación')}" title="${T('Comando de instalación')}"></button><button class="r" id="bag" aria-label="${T('Qué conservar al cambiar')}" title="${T('Qué conservar al cambiar')}"></button></div><div id="sec" role="group" aria-label="${T('Sección')}"></div>
 <div id="dk" role="group" aria-label="${T('Sistema de destino')}"></div>
+<div id="lx" hidden></div>
 <div class="top"><label class="s"><span id="gs"></span><input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="${T('Buscar apps…')}" aria-label="${T('Buscar apps')}"></label><button id="fbtn" aria-controls="flt"></button></div>
 <div id="flt"><div id="kd" role="group" aria-label="${T('Licencia')}"></div><div class="row" id="fs" role="group" aria-label="${T('Estado')}"></div><div class="pk" id="pk"></div>
 <div class="dv" id="dv" hidden><span id="dvl"></span><div id="dvs" role="group" aria-labelledby="dvl"></div></div></div><div class="cnt" id="n" role="status"></div></div>
 <div id="list"></div>
-<div id="lx" popover="manual" role="dialog" aria-label="${T('Opciones de Linux')}"></div>
 <dialog id="da" aria-label="${T('Detalle de la app')}"><div class="in" id="det"></div></dialog>
 <dialog id="dm" aria-label="${T('Opciones')}"><div class="in"><div class="hd"><h2 id="mt"></h2>${x()}</div><div class="mn" id="mn"></div></div></dialog>
-<dialog id="dc" aria-label="${T('Comandos')}"><div class="in"><div class="hd"><h2 id="ct"></h2>${x()}</div><p id="ci"></p><div id="srcd"></div><details id="pr"><summary>${T('Preparar el sistema (solo la primera vez)')}</summary><pre id="prc"></pre><button class="b" id="cpr">${T('Copiar preparación')}</button></details><pre id="code"></pre><p id="man"></p><div class="act"><button class="b" id="cp">${T('Copiar comando')}</button><button class="b" id="md">${T('Copiar lista')}</button></div><div class="st" role="status"></div></div></dialog>
+<dialog id="dc" aria-label="${T('Comandos')}"><div class="in"><div class="hd"><h2 id="ct"></h2>${x()}</div><p id="ci"></p><div id="srcd"></div><details id="pr"><summary>${T('Preparar el sistema (solo la primera vez)')}</summary><pre id="prc" tabindex="0"></pre><button class="b" id="cpr">${T('Copiar preparación')}</button></details><pre id="code" tabindex="0"></pre><p id="man"></p><div class="act"><button class="b" id="cp">${T('Copiar comando')}</button><button class="b" id="md">${T('Copiar lista')}</button></div><div class="st" role="status"></div></div></dialog>
 <dialog id="db" aria-label="${T('Qué conservar al cambiar')}"><div class="in"><div class="hd"><h2>${T('Qué conservar')}</h2>${x()}</div><div id="bl"></div><div class="act"><button class="b" id="bc">${T('Copiar lista')}</button></div><div class="st" role="status"></div></div></dialog>
 <div class="about"><details><summary>${T('Sobre esta lista')}</summary>
 <p>${T('Las aplicaciones que uso y qué pasa con cada una al cambiar de sistema. La mantengo a mano.')}</p>

@@ -25,7 +25,7 @@ import config from './src/site.config.ts'
 // https://astro.build/config
 export default defineConfig({
   // Top-Level Options
-  site: 'https://david7ce.github.io',
+  site: 'https://david7ce.is-a.dev',
   // Posts that were merged into another one: keep their old URLs working
   redirects: {
     '/en/post/setup-password-manager': '/en/post/easy-encryption',

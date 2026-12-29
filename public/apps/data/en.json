@@ -471,7 +471,6 @@
 "Necesita Homebrew.": "Needs Homebrew.",
 "yay cubre los repositorios oficiales y AUR.": "yay covers the official repositories and the AUR.",
 "Usa los repositorios de Fedora y RPM Fusion.": "Uses the Fedora and RPM Fusion repositories.",
-"Usa apt. En Ubuntu, cambia firefox-esr por firefox.": "Uses apt. On Ubuntu, replace firefox-esr with firefox.",
 "Usa zypper.": "Uses zypper.",
 "Va en configuration.nix; después, sudo nixos-rebuild switch. Docker, VirtualBox, Steam y KDE Connect funcionan mejor activando su módulo.": "Goes in configuration.nix; then sudo nixos-rebuild switch. Docker, VirtualBox, Steam and KDE Connect work better with their module enabled.",
 "Ejecútalo como root. Vale también para GhostBSD y NomadBSD.": "Run it as root. Also works on GhostBSD and NomadBSD.",
@@ -479,7 +478,6 @@
 "Alternativa: {0}": "Alternative: {0}",
 "Orden ascendente: invertir": "Ascending order: reverse",
 "Orden descendente: invertir": "Descending order: reverse",
-"Linux: {0}. Elegir distribución": "Linux: {0}. Choose distribution",
 "Distribución de Linux": "Linux distribution",
 "Cerrar": "Close",
 "Para un servidor o NAS con {0}": "For a server or NAS running {0}",
@@ -529,7 +527,6 @@
 "Buscar apps": "Search apps",
 "Licencia": "Licence",
 "Estado": "Status",
-"Opciones de Linux": "Linux options",
 "Sistema de destino": "Target system",
 "Detalle de la app": "App details",
 "Opciones": "Options",
@@ -566,5 +563,8 @@
 "El planeta en 3D, con medidas e histórico de imágenes.": "The planet in 3D, with measuring tools and historical imagery.",
 "Reproductor de vídeo mínimo y potente.": "Minimal, powerful video player.",
 "Entrena ajedrez contra motores.": "Chess training against engines.",
-"Analiza entrenamientos de ciclismo y carrera.": "Analyses cycling and running workouts."
+"Analiza entrenamientos de ciclismo y carrera.": "Analyses cycling and running workouts.",
+"Usa apt.": "Uses apt.",
+"Nombres de Ubuntu 26.04. Algunas apps llegan como Snap.": "Names from Ubuntu 26.04. Some apps come as Snap.",
+"Nombres de Linux Mint 22.3.": "Names from Linux Mint 22.3."
 }
