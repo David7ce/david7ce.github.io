@@ -1,0 +1,5 @@
+[
+{"id": "v-github-pages", "name": "GitHub Pages", "cat": "Alojamiento web", "kind": "gui", "desc": "Publica webs estáticas desde un repositorio de GitHub.", "web": "https://pages.github.com/", "keep": {"how": "login", "what": "El sitio sale de tu repositorio."}, "lic": "freemium"},
+{"id": "v-cloudflare", "name": "Cloudflare", "cat": "Alojamiento web", "kind": "both", "desc": "Alojamiento web, DNS y protección. Se maneja desde el panel o con Wrangler.", "web": "https://www.cloudflare.com/", "keep": {"how": "login", "what": "Para no depender de la cuenta, exporta la zona DNS y apunta las variables de entorno."}, "lic": "freemium"},
+{"id": "v-netlify", "name": "Netlify", "cat": "Alojamiento web", "kind": "both", "desc": "Alojamiento web con despliegue automático. Se maneja desde el panel o con Netlify CLI.", "web": "https://www.netlify.com/", "keep": {"how": "login", "what": "Para no depender de la cuenta, apunta las variables de entorno."}, "lic": "freemium"}
+]

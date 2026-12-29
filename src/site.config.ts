@@ -50,6 +50,7 @@ export const theme: ThemeUserConfig = {
       { title: 'Blog', link: '/blog' },
       { title: 'Projects', link: '/projects' },
       { title: 'Stack', link: '/stack' },
+      { title: 'Apps', link: '/apps/' },
       { title: 'About', link: '/about' }
     ]
   },

@@ -198,6 +198,15 @@ export const projectSections: ProjectSectionData[] = [
         title: { en: 'Web Apps', es: 'Aplicaciones Web' },
         projects: [
           {
+            name: { en: '📦 My apps', es: '📦 Mis apps' },
+            description: {
+              en: 'The apps I use on desktop, phone and server, filtered by system and licence, with install commands.',
+              es: 'Las aplicaciones que uso en escritorio, móvil y servidor, filtradas por sistema y licencia, con comandos de instalación.'
+            },
+            tech: 'HTML, CSS, JavaScript',
+            links: [{ type: 'site', href: 'https://david7ce.is-a.dev/apps/' }]
+          },
+          {
             name: '🛒 E-commerce front-end',
             description: {
               en: 'An e-commerce front end in vanilla HTML, CSS and JavaScript, with no frameworks.',
