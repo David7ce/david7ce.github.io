@@ -49,11 +49,9 @@ pre{border:1.5px solid var(--line);border-radius:10px;padding:14px;overflow:auto
 #lx .di .i{width:26px;height:26px;border-radius:50%}
 #lx .di .i>s{width:19px;height:19px}
 .how{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
-.src{display:flex;flex-wrap:wrap;gap:6px}
-.src button{min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);font-weight:500;font-size:15px}
-#lx .di button[aria-pressed=true],.src button[aria-pressed=true]{background:var(--sel);color:var(--onsel);border-color:var(--sel)}
-#lx h2,#srcd h2{font-weight:600;font-size:14px}
-#lx p,#srcd p{margin:0;font-size:13px;color:var(--soft)}
+#lx .di button[aria-pressed=true]{background:var(--sel);color:var(--onsel);border-color:var(--sel)}
+#lx h2{font-weight:600;font-size:14px}
+#lx p{margin:0;font-size:13px;color:var(--soft)}
 @media(min-width:700px){
 #lx .di{display:flex;flex-wrap:wrap}
 #lx .di button{flex-direction:row;gap:7px;padding:0 12px;font-size:14px}}

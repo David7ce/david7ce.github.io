@@ -8,7 +8,7 @@ const SEC = {
 const SYS = {
   // st: clave de status; sin st, todo está disponible
   win: { n: 'Windows', s: 'dv', st: 'win', def: 'k' },
-  mac: { n: 'macOS', s: 'dv', st: 'mac', tip: 'Necesita Homebrew.' },
+  mac: { n: 'macOS', s: 'dv', st: 'mac', tip: 'Necesita Homebrew.', own: 'no tengo Mac, lo uso en máquina virtual' },
   arch: {
     pm: 'pacman · yay',
     n: 'Arch',
@@ -25,6 +25,7 @@ const SYS = {
     st: 'linux',
     lx: 1,
     tip: 'Usa los repositorios de Fedora y RPM Fusion.',
+    repo: 1, // flat activa RPM Fusion: hace falta aunque no haya nada de Flatpak
     flat: 'sudo dnf install https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm'
   },
   debian: {
@@ -76,8 +77,8 @@ const SYS = {
     tip: 'Va en configuration.nix; después, sudo nixos-rebuild switch. Docker, VirtualBox, Steam y KDE Connect funcionan mejor activando su módulo.'
   },
   web: { n: 'Web', s: 'c' },
-  android: { n: 'Android', s: 'm' },
-  ios: { n: 'iOS', s: 'm', st: 'ios' }
+  android: { n: 'Android', s: 'm', st: 'android', def: 'k' },
+  ios: { n: 'iOS', s: 'm', st: 'ios', own: 'no tengo iPhone, sin probar' }
 }
 const MGR = [
   // orden en que salen en el comando: [gestor, varios, uno]
@@ -94,22 +95,6 @@ const MGR = [
   ['snap', 'sudo snap install ']
 ]
 const REMOTE = 'flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo'
-// Con qué instalar en Linux. Lo que no esté ahí cae al gestor de la distro y después a Flatpak
-const SRC = {
-  native: { n: 'La distro' },
-  flatpak: { n: 'Flatpak' },
-  snap: {
-    n: 'Snap',
-    pre: {
-      arch: 'yay -S --needed snapd && sudo systemctl enable --now snapd.socket',
-      fedora: 'sudo dnf install snapd && sudo ln -s /var/lib/snapd/snap /snap',
-      debian: 'sudo apt install snapd',
-      mint: 'sudo mv /etc/apt/preferences.d/nosnap.pref /etc/apt/nosnap.pref.bak && sudo apt update && sudo apt install snapd',
-      suse: '# Snap en openSUSE: sigue https://snapcraft.io/docs/installing-snap-on-opensuse'
-    }
-  },
-  nix: { n: 'Nix', pre: 'sh <(curl -L https://nixos.org/nix/install) --daemon' }
-}
 const ST = { k: 'Disponible', p: 'A medias', x: 'No disponible', r: 'Por revisar' },
   SG = { k: '_k', p: '_p', x: '_off', r: '_r' }
 const KIND = { gui: 'Gráfica', cli: 'Terminal', both: 'Gráfica y terminal' },
@@ -120,4 +105,4 @@ const LIC = { foss: 'FOSS', freemium: 'Freemium', premium: 'Premium' },
 const LX = Object.keys(SYS).filter((k) => SYS[k].lx),
   DARK = ['kudu', 'zed', 'm-chess-com']
 
-export { SEC, SYS, MGR, REMOTE, SRC, ST, SG, KIND, SIZE, BY, LIC, LG, LX, DARK }
+export { SEC, SYS, MGR, REMOTE, ST, SG, KIND, SIZE, BY, LIC, LG, LX, DARK }

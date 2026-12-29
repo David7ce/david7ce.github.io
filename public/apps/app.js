@@ -16,7 +16,7 @@
    Añadir un sistema: una línea en SYS y su clave en pkg. Añadir una sección: una línea en SEC y su JSON.
    Se pinta dentro de <div id="apps">. Los textos van en español; con <html lang="en"> se traducen
    con data/en.json (clave: el texto en español). */
-import { SEC, SYS, MGR, REMOTE, SRC, ST, SG, KIND, SIZE, BY, LIC, LG, LX, DARK } from './config.js'
+import { SEC, SYS, MGR, REMOTE, ST, SG, KIND, SIZE, BY, LIC, LG, LX, DARK } from './config.js'
 
 const BASE = new URL('.', import.meta.url).href,
   LANG = (document.documentElement.lang || 'es').slice(0, 2)
@@ -42,7 +42,6 @@ const saved = (k) => (SYS[ls(KEY[k])]?.s.includes(k) ? ls(KEY[k]) : DEF[k])
 let last = { d: saved('d'), m: saved('m'), c: 'web' },
   to = last[sec]
 let dir = ls('dir') == '-1' ? -1 : 1,
-  src = ok(ls('src'), SRC, 'native'),
   by = ok(ls('by'), BY, 'az'),
   fl = ok(ls('lic'), LIC, ''),
   fs = '',
@@ -78,12 +77,11 @@ const stat = (o, t = to) => {
   return ST[s] ? s : 'r'
 }
 const size = (o) => (o.mb ? (o.mb < 100 ? 'L' : o.mb <= 1000 ? 'M' : 'P') : SIZE[o.size] ? o.size : 'L')
-const viaSrc = (o) => (src == 'nix' ? o.pkg.nixos : o.pkg[src])
 const nat = (o, s) => o.pkg[s] ?? (SYS[s].base ? o.pkg[SYS[s].base] : undefined)
 const pkg = (o, s = to) => {
   const x = SYS[s]
   return x.lx && s != 'nixos'
-    ? (src != 'native' && viaSrc(o)) || nat(o, s) || o.pkg.flatpak || ''
+    ? nat(o, s) || o.pkg.flatpak || ''
     : o.pkg[s] || ''
 }
 const info = (o) => {
@@ -224,14 +222,13 @@ function draw() {
   $('flt').classList.toggle('open', fopen)
   $('lx').hidden = !S().lx
   $('lx').innerHTML = S().lx
-    ? `<div class="di" role="group" aria-label="${T('Distribución de Linux')}">${LX.map((k) => dk(k, SYS[k].n, k == to)).join('')}</div>` +
-      sources()
+    ? `<div class="di" role="group" aria-label="${T('Distribución de Linux')}">${LX.map((k) => dk(k, SYS[k].n, k == to)).join('')}</div>`
     : ''
   const live = L.filter((o) => !o.off),
     av = live.filter((o) => stat(o) == 'k').length
   $('sub').textContent = cl
     ? T('Servicios que corren en servidores de terceros')
-    : T('{0} de {1} en {2}', av, live.length, S().n)
+    : T('{0} de {1} en {2}', av, live.length, S().n) + (S().own ? ' · ' + T(S().own) : '')
   $('n').textContent = cl
     ? T(v.length == 1 ? '{0} servicio' : '{0} servicios', v.length)
     : T(v.length == 1 ? '{0} app' : '{0} apps', v.length)
@@ -285,18 +282,6 @@ function fromUrl() {
   $('q').value = g('q')
 }
 
-const sources = () =>
-  to == 'nixos'
-    ? ''
-    : `<div class="how"><h2>${T('Instalar con')}</h2><div class="src">${opts(SRC)
-        .map(
-          ([k, x]) =>
-            `<button data-src="${k}" aria-pressed="${k == src}">${k == 'native' ? S().pm : x.n}</button>`
-        )
-        .join(
-          ''
-        )}</div></div><p>${src == 'native' ? T('Usa los paquetes de {0}. Lo que falte, con Flatpak.', S().n) : T('Primero {0}. Lo que falte, con los paquetes de {1} o Flatpak.', SRC[src].n, S().n)}</p>`
-
 /* ---------- Comandos ---------- */
 const one = (p) => {
   const [m, ...r] = p.split(':'),
@@ -347,11 +332,12 @@ const play = (o) =>
       ? 'https://play.google.com/store/apps/details?id=' + o.android
       : '',
   apple = (o) => (/^[\w./-]+$/.test(o.appstore || '') ? 'https://apps.apple.com/app/' + o.appstore : '')
-const prep = () => {
+// Los pasos de Flatpak solo salen si el comando lo usa
+const prep = (cmd) => {
   const x = SYS[to],
-    p = SRC[src].pre
+    fp = cmd.includes('flatpak install ')
   return x.flat && sec != 'm'
-    ? [...(to != 'arch' || src == 'flatpak' ? [x.flat, REMOTE] : []), typeof p == 'string' ? p : p?.[to]]
+    ? [(fp || x.repo) && x.flat, fp && REMOTE]
         .filter(Boolean)
         .map((c) => T(c))
         .join('\n')
@@ -359,10 +345,9 @@ const prep = () => {
 }
 function install() {
   const r = command(),
-    pre = prep()
+    pre = prep(r.c)
   $('ct').textContent = T('Instalar en {0}', S().n)
   $('ci').textContent = T('{0} de las apps que ves con los filtros puestos. {1}', r.n, T(S().tip || ''))
-  $('srcd').innerHTML = S().lx ? sources() : ''
   $('pr').hidden = !pre
   $('prc').textContent = pre
   $('code').textContent = r.c || T('Nada con estos filtros')
@@ -407,7 +392,7 @@ function detail() {
           })
           .join('')
   $('det').innerHTML =
-    `<div class="hd">${ico(o.id, o.cat, '', o.icon)}<h2>${E(o.name)}<small>${E(T(o.cat))} · ${LIC[o.lic]}${o.ext ? '' : ' · ' + T(KIND[o.kind])}${sec == 'd' ? ' · ' + (o.mb ? o.mb.toLocaleString(LANG) + ' MB' : T(SIZE[size(o)]) + T(' (estimado)')) : ''}</small></h2><button class="r" data-x aria-label="${T('Cerrar')}">${svg('_x')}</button></div>
+    `<div class="hd">${ico(o.id, o.cat, '', o.icon)}<h2>${E(o.name)}<small>${E(T(o.cat))}${o.lic ? ' · ' + LIC[o.lic] : ''}${o.ext ? '' : ' · ' + T(KIND[o.kind])}${sec == 'd' ? ' · ' + (o.mb ? o.mb.toLocaleString(LANG) + ' MB' : T(SIZE[size(o)]) + T(' (estimado)')) : ''}</small></h2><button class="r" data-x aria-label="${T('Cerrar')}">${svg('_x')}</button></div>
 ${o.desc ? `<p>${E(T(o.desc))}</p>` : ''}${o.sec == 'c' && use(o) != 'mine' ? `<p><b>${T(USE1[use(o)])}</b></p>` : ''}<div class="go">${a(https(o.web), T('Web oficial'), '_web')}${a(https(o.repo), T('Código'), 'Desarrollo')}${sec == 'm' ? a(play(o), 'Google Play', '_shop') + a(apple(o), 'App Store', '_shop') : ''}${/^9[A-Z0-9]{11}$/.test(ms) ? a('https://apps.microsoft.com/detail/' + ms, 'Microsoft Store', '_shop') : ''}</div>
 ${s != 'k' || n ? `<p>${s != 'k' ? `<b>${T('{0} en {1}.', T(ST[s]), S().n)}</b> ` : ''}${E(n)}</p>` : ''}
 ${p ? box(T('Instalar en {0}', S().n), one(p)) : sec != 'm' && s == 'k' && !o.ext ? `<p>${T('En {0} se instala a mano desde su web.', S().n)}</p>` : ''}
@@ -476,25 +461,11 @@ function bind() {
       redo(`#dk [data-to=${t}]`)
     }
   }
-  const pickSrc = (e) => {
-    const k = near(e, 'src')
-    if (!k) return false
-    src = k
-    ls('src', k)
-    return true
-  }
   $('lx').onclick = (e) => {
     const t = near(e, 'to')
     if (t) {
       goTo(t)
       redo(`#lx [data-to=${t}]`)
-    } else if (pickSrc(e)) redo(`#lx [data-src=${src}]`)
-  }
-  $('srcd').onclick = (e) => {
-    if (pickSrc(e)) {
-      draw()
-      install()
-      $('srcd').querySelector(`[data-src=${src}]`).focus()
     }
   }
   $('q').addEventListener('input', draw)
@@ -668,7 +639,7 @@ const shell =
 <div id="list"></div>
 <dialog id="da" aria-label="${T('Detalle de la app')}"><div class="in" id="det"></div></dialog>
 <dialog id="dm" aria-label="${T('Opciones')}"><div class="in"><div class="hd"><h2 id="mt"></h2>${x()}</div><div class="mn" id="mn"></div></div></dialog>
-<dialog id="dc" aria-label="${T('Comandos')}"><div class="in"><div class="hd"><h2 id="ct"></h2>${x()}</div><p id="ci"></p><div id="srcd"></div><details id="pr"><summary>${T('Preparar el sistema (solo la primera vez)')}</summary><pre id="prc" tabindex="0"></pre><button class="b" id="cpr">${T('Copiar preparación')}</button></details><pre id="code" tabindex="0"></pre><p id="man"></p><div class="act"><button class="b" id="cp">${T('Copiar comando')}</button><button class="b" id="md">${T('Copiar lista')}</button></div><div class="st" role="status"></div></div></dialog>
+<dialog id="dc" aria-label="${T('Comandos')}"><div class="in"><div class="hd"><h2 id="ct"></h2>${x()}</div><p id="ci"></p><details id="pr"><summary>${T('Preparar el sistema (solo la primera vez)')}</summary><pre id="prc" tabindex="0"></pre><button class="b" id="cpr">${T('Copiar preparación')}</button></details><pre id="code" tabindex="0"></pre><p id="man"></p><div class="act"><button class="b" id="cp">${T('Copiar comando')}</button><button class="b" id="md">${T('Copiar lista')}</button></div><div class="st" role="status"></div></div></dialog>
 <dialog id="db" aria-label="${T('Qué conservar al cambiar')}"><div class="in"><div class="hd"><h2>${T('Qué conservar')}</h2>${x()}</div><div id="bl"></div><div class="act"><button class="b" id="bc">${T('Copiar lista')}</button></div><div class="st" role="status"></div></div></dialog>
 <div class="about"><details><summary>${T('Sobre esta lista')}</summary>
 <p>${T('Las aplicaciones que uso y qué pasa con cada una al cambiar de sistema. La mantengo a mano.')}</p>
