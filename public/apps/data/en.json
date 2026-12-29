@@ -544,5 +544,7 @@
 "El peso es una estimación por tramos: ligera, menos de 100 MB; media, hasta 1 GB; pesada, más. Ningún comando de instalación está probado: revísalo antes de ejecutarlo. La licencia de cada app también puede tener errores.": "Size is an estimate in bands: light, under 100 MB; medium, up to 1 GB; heavy, more. No install command has been tested: check it before running it. App licences may also contain mistakes.",
 "Ve una web en varios tamaños de pantalla a la vez.": "See a website at several screen sizes at once.",
 "Servicios en la nube": "Cloud services",
-"Corren en servidores de terceros: no se instalan.": "They run on third-party servers: nothing to install."
+"Corren en servidores de terceros: no se instalan.": "They run on third-party servers: nothing to install.",
+"Filtros": "Filters",
+"Buscar apps…": "Search apps…"
 }

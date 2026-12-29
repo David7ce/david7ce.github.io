@@ -52,7 +52,7 @@ let sec=ok(ls('sec'),SEC,'d'),distro=LX.includes(ls('ds'))?ls('ds'):'fedora';
 const KEY={d:'to',m:'mo',v:'so'},DEF={d:'win',m:'android',v:'freebsd'};
 const saved=k=>SYS[ls(KEY[k])]?.s.includes(k)?ls(KEY[k]):DEF[k];
 let last={d:saved('d'),m:saved('m'),v:saved('v')},to=last[sec];
-let dir=ls('dir')=='-1'?-1:1,src=ok(ls('src'),SRC,'native'),lxo=false,by=ok(ls('by'),BY,'az'),fl=ok(ls('lic'),LIC,''),fs='',fc='',cur='',menu='';
+let dir=ls('dir')=='-1'?-1:1,src=ok(ls('src'),SRC,'native'),lxo=false,by=ok(ls('by'),BY,'az'),fl=ok(ls('lic'),LIC,''),fs='',fc='',cur='',menu='',fopen=false;
 
 /* ---------- Modelo ---------- */
 const same=(a,b)=>a.localeCompare(b,LANG,{sensitivity:'base'});
@@ -82,7 +82,7 @@ const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC.glyph[k]||IC.glyp
 function ico(id,cat,badge='',img){const i=IC.at[id],own=/^[\w./-]+$/.test(img||'');
  return`<span class="i${DARK.includes(id)?' dk':''}">${own?`<s style="background:url(${BASE+img}) center/contain no-repeat"></s>`:i>=0?`<s style="background-position:${i%IC.cols/(IC.cols-1)*100}% ${(i/IC.cols|0)/(IC.rows-1)*100}%"></s>`:svg(cat)}${badge}</span>`}
 const seg=(k,g,t,on,a,n)=>`<button data-${a}="${k}" aria-pressed="${on}">${svg(g)}<span>${t}</span>${n===undefined?'':` <b>${n}</b>`}</button>`;
-const cell=o=>{const s=stat(o);return`<button class="a ${s=='r'?'q':s}${o.off?' off':''}" data-i="${E(o.id)}" aria-label="${E(o.name)}, ${T(ST[s])}">${ico(o.id,o.cat,s=='p'||s=='r'?`<em>${svg(SG[s])}</em>`:'',o.icon)}<span>${E(o.name)}</span></button>`};
+const cell=o=>{const s=stat(o);return`<button class="a ${s=='r'?'q':s}${o.off?' off':''}" data-i="${E(o.id)}" aria-label="${E(o.name)}, ${T(ST[s])}">${ico(o.id,o.cat,s=='p'||s=='r'?`<em>${svg(SG[s])}</em>`:'',o.icon)}<span translate="no">${E(o.name)}</span></button>`};
 function draw(){
  if(!IC)return;const L=inSec(),v=shown(),d=sec=='d',num=(k,f)=>L.filter(o=>hit(o,k)&&f(o)).length;
  if(!d&&by=='p')by='az';
@@ -100,6 +100,8 @@ function draw(){
  const lxb=d||sec=='v'?`<button data-lx aria-pressed="${!!S().lx}" aria-expanded="${lxo}" aria-controls="lx" aria-label="${T('Linux: {0}. Elegir distribución',SYS[distro].n)}">${ico('_'+(S().lx?distro:'linux'))}<span class="lbl">${S().lx?SYS[distro].n:'Linux'}${svg(lxo?'_c':'_up2')}</span></button>`:'';
  const btn=k=>dk(k,SYS[k].n,k==to,k);
  $('dk').innerHTML=sec=='v'?btn('freebsd')+lxb+['mac','win'].map(btn).join(''):opts(SYS).filter(([,x])=>x.s.includes(sec)&&!x.lx).map(([k])=>btn(k)).join('')+lxb;
+ const on=[fl,fs,fc,!$('dv').hidden&&dev!='hide'].filter(Boolean).length;
+ $('fbtn').innerHTML=`${svg('_flt')}<span>${T('Filtros')}</span>${on?`<b>${on}</b>`:''}`;$('fbtn').setAttribute('aria-expanded',fopen);$('flt').classList.toggle('open',fopen);
  const lx=$('lx'),up=lx.matches(':popover-open');if(lxo&&!up)lx.showPopover();if(!lxo&&up)lx.hidePopover();if(lxo)$('lx').innerHTML=`<div class="lxh"><h2>${T('Distribución de Linux')}</h2><button data-close aria-label="${T('Cerrar')}">${svg('_x')}</button></div><div class="di">${LX.map(k=>dk(k,SYS[k].n,k==to,k)).join('')}</div>`+sources();
  const live=L.filter(o=>!o.off),av=live.filter(o=>stat(o)=='k').length;
  $('sub').textContent=sec=='v'?T('Para un servidor o NAS con {0}',S().n):T('{0} de {1} en {2}',av,live.length,S().n);
@@ -109,7 +111,15 @@ function draw(){
  const ext=v.filter(o=>o.ext),own=v.filter(o=>!o.ext);
  let h=G.map(([g,t,f])=>{const l=own.filter(f);if(by=='p')l.sort((a,b)=>dir*(a.mb-b.mb));return l.length?(t?`<h2>${svg(g)}${E(T(t))}</h2>`:'')+`<div class="g">${l.map(cell).join('')}</div>`:''}).join('');
  if(ext.length)h+=`<h2>${svg('_cloud')}${T('Servicios en la nube')}</h2><p class="note">${T('Corren en servidores de terceros: no se instalan.')}</p><div class="g">${ext.map(cell).join('')}</div>`;
- $('list').innerHTML=h||`<p>${T('Ninguna app coincide con los filtros.')}</p>`}
+ $('list').innerHTML=h||`<p>${T('Ninguna app coincide con los filtros.')}</p>`;
+ url()}
+
+// La vista queda en la dirección para poder compartirla. Sin parámetros mandan las preferencias guardadas
+const url=()=>{const p=new URLSearchParams(Object.entries({s:sec!='d'&&sec,os:to!=DEF[sec]&&to,lic:fl,cat:fc,st:fs,dev:dev!='hide'&&dev,q:$('q').value.trim()}).filter(([,v])=>v)).toString();
+ history.replaceState(null,'',location.pathname+(p?'?'+p:'')+location.hash)};
+function fromUrl(){const p=new URLSearchParams(location.search),g=k=>p.get(k)||'';if(![...p.keys()].some(k=>['s','os','lic','cat','st','dev','q'].includes(k)))return;
+ sec=ok(g('s'),SEC,'d');to=last[sec]=SYS[g('os')]?.s.includes(sec)?g('os'):DEF[sec];if(SYS[to].lx)distro=to;
+ fl=ok(g('lic'),LIC,'');fc=g('cat');fs=['k','off'].includes(g('st'))?g('st'):'';dev=ok(g('dev'),DEV,'hide');$('q').value=g('q')}
 
 const sources=()=>to=='nixos'?'':`<h2>${T('Instalar con')}</h2><div class="src">${opts(SRC).map(([k,x])=>`<button data-src="${k}" aria-pressed="${k==src}">${k=='native'?S().pm:x.n}</button>`).join('')}</div><p>${src=='native'?T('Usa los paquetes de {0}. Lo que falte, con Flatpak.',S().n):T('Primero {0}. Lo que falte, con los paquetes de {1} o Flatpak.',SRC[src].n,S().n)}</p>`;
 
@@ -156,11 +166,12 @@ $('kd').onclick=e=>{const k=near(e,'kd');if(k===undefined)return;fl=k;ls('lic',k
 $('fs').onclick=e=>{const k=near(e,'st');if(k===undefined)return;fs=fs==k?'':k;redo(`[data-st="${k}"]`)};
 const goTo=t=>{to=last[sec]=t;if(SYS[t].lx){distro=t;ls('ds',t)}ls(KEY[sec],t)};
 const shut=()=>{if(lxo){lxo=false;redo('[data-lx]')}};
-$('dock').onclick=e=>{const t=near(e,'to');if(t){lxo=false;if(fs!='off')fs='';goTo(t);redo(`#dk [data-to=${t}]`)}else if(e.target.closest('[data-lx]')){const on=S().lx;if(!on){if(fs!='off')fs='';goTo(distro)}lxo=!on||!lxo;redo('[data-lx]')}};
+$('fbtn').onclick=()=>{fopen=!fopen;redo('#fbtn')};
+$('dk').onclick=e=>{const t=near(e,'to');if(t){lxo=false;if(fs!='off')fs='';goTo(t);redo(`#dk [data-to=${t}]`)}else if(e.target.closest('[data-lx]')){const on=S().lx;if(!on){if(fs!='off')fs='';goTo(distro)}lxo=!on||!lxo;redo('[data-lx]')}};
 const pickSrc=e=>{const k=near(e,'src');if(!k)return false;src=k;ls('src',k);return true};
 $('lx').onclick=e=>{const t=near(e,'to');if(t){goTo(t);lxo=false;redo('[data-lx]')}else if(e.target.closest('[data-close]'))shut();else if(pickSrc(e))redo(`#lx [data-src=${src}]`)};
 $('srcd').onclick=e=>{if(pickSrc(e)){draw();install();$('srcd').querySelector(`[data-src=${src}]`).focus()}};
-document.addEventListener('pointerdown',e=>{if(lxo&&!e.target.closest('#lx,#dock')){lxo=false;draw()}});
+document.addEventListener('pointerdown',e=>{if(lxo&&!e.target.closest('#lx,#dk')){lxo=false;draw()}});
 document.addEventListener('keydown',e=>{if(e.key=='Escape')shut()});
 $('q').addEventListener('input',draw);
 $('dvs').onclick=e=>{const k=near(e,'dev');if(!k)return;dev=k;ls('dev',k);fc='';redo(`[data-dev=${k}]`)};
@@ -188,12 +199,12 @@ $('da').addEventListener('close',()=>{const i=cur;cur='';[...document.querySelec
 /* ---------- Armazón ---------- */
 const x=()=>`<button class="r" data-x aria-label="${T('Cerrar')}"></button>`;
 const shell=()=>`<div class="head"><div class="bar"><div><h1>${T('Mis apps')}</h1><p class="sub" id="sub"></p></div><button class="r" id="cmd" aria-label="${T('Comando de instalación')}" title="${T('Comando de instalación')}"></button><button class="r" id="bag" aria-label="${T('Qué conservar al cambiar')}" title="${T('Qué conservar al cambiar')}"></button></div><div id="sec" role="group" aria-label="${T('Sección')}"></div>
-<div class="top"><label class="s"><span id="gs"></span><input id="q" type="search" placeholder="${T('Buscar apps')}" aria-label="${T('Buscar apps')}"></label></div>
-<div id="kd" role="group" aria-label="${T('Licencia')}"></div><div class="row" id="fs" role="group" aria-label="${T('Estado')}"></div><div class="pk" id="pk"></div>
-<div class="dv" id="dv" hidden><span id="dvl"></span><div id="dvs" role="group" aria-labelledby="dvl"></div></div><div class="cnt" id="n" role="status"></div></div>
+<div id="dk" role="group" aria-label="${T('Sistema de destino')}"></div>
+<div class="top"><label class="s"><span id="gs"></span><input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="${T('Buscar apps…')}" aria-label="${T('Buscar apps')}"></label><button id="fbtn" aria-controls="flt"></button></div>
+<div id="flt"><div id="kd" role="group" aria-label="${T('Licencia')}"></div><div class="row" id="fs" role="group" aria-label="${T('Estado')}"></div><div class="pk" id="pk"></div>
+<div class="dv" id="dv" hidden><span id="dvl"></span><div id="dvs" role="group" aria-labelledby="dvl"></div></div></div><div class="cnt" id="n" role="status"></div></div>
 <div id="list"></div>
 <div id="lx" popover="manual" role="dialog" aria-label="${T('Opciones de Linux')}"></div>
-<div id="dock"><div id="dk" role="group" aria-label="${T('Sistema de destino')}"></div></div>
 <dialog id="da" aria-label="${T('Detalle de la app')}"><div class="in" id="det"></div></dialog>
 <dialog id="dm" aria-label="${T('Opciones')}"><div class="in"><div class="hd"><h2 id="mt"></h2>${x()}</div><div class="mn" id="mn"></div></div></dialog>
 <dialog id="dc" aria-label="${T('Comandos')}"><div class="in"><div class="hd"><h2 id="ct"></h2>${x()}</div><p id="ci"></p><div id="srcd"></div><details id="pr"><summary>${T('Preparar el sistema (solo la primera vez)')}</summary><pre id="prc"></pre><button class="b" id="cpr">${T('Copiar preparación')}</button></details><pre id="code"></pre><p id="man"></p><div class="act"><button class="b" id="cp">${T('Copiar comando')}</button><button class="b" id="md">${T('Copiar lista')}</button></div><div class="st" role="status"></div></div></dialog>
@@ -204,14 +215,14 @@ const shell=()=>`<div class="head"><div class="bar"><div><h1>${T('Mis apps')}</h
 
 /* ---------- Arranque ---------- */
 const P=d=>`<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>`;
-const GLYPH={_foss:P('M8 7l-5 5 5 5M16 7l5 5-5 5'),_free:P('M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z'),_paid:P('M5 9h14l-1 11H6zM9 9V7a3 3 0 016 0v2')};
+const GLYPH={_foss:P('M8 7l-5 5 5 5M16 7l5 5-5 5'),_free:P('M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z'),_flt:P('M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4'),_paid:P('M5 9h14l-1 11H6zM9 9V7a3 3 0 016 0v2')};
 async function boot(){
  try{const j=async f=>{const r=await fetch(BASE+f);if(!r.ok)throw f;return r.json()};
   const[en,ic,...L]=await Promise.all([LANG=='en'?j('data/en.json'):{},j('data/icons.json'),...Object.values(SEC).map(s=>j(`data/${s.f}.json`))]);
   EN=en;
   Object.assign(ic.glyph,GLYPH);IC={...ic,at:Object.fromEntries(ic.sprite.map((k,i)=>[k,i]))};ITEMS=Object.keys(SEC).flatMap((k,i)=>L[i].map(r=>norm({...r,sec:k})))
  }catch{$('apps').innerHTML=`<p>${LANG=='en'?'The list could not be loaded. Reload the page.':'No se pudo cargar la lista. Recarga la página.'}</p>`;return}
- $('apps').innerHTML=shell();bind();
+ $('apps').innerHTML=shell();bind();fromUrl();
  $('gs').innerHTML=svg('_s');$('cmd').innerHTML=svg('Terminal');$('bag').innerHTML=svg('_bag');document.querySelectorAll('.hd [data-x]').forEach(b=>b.innerHTML=svg('_x'));
  draw()}
 boot();
