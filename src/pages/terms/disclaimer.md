@@ -15,7 +15,7 @@ Last updated: 2025-06-05
 
 **WEBSITE DISCLAIMER**
 
-The information provided by **David7ce** (“Company”, “we”, “our”, “us”) on **david7ce.github.io** (the “Site”) is for general informational purposes only. All information on the Site is provided in good faith, however we make no representation or warranty of any kind, express or implied, regarding the accuracy, adequacy, validity, reliability, availability, or completeness of any information on the Site.
+The information provided by **David7ce** (“Company”, “we”, “our”, “us”) on **david7ce.is-a.dev** (the “Site”) is for general informational purposes only. All information on the Site is provided in good faith, however we make no representation or warranty of any kind, express or implied, regarding the accuracy, adequacy, validity, reliability, availability, or completeness of any information on the Site.
 
 UNDER NO CIRCUMSTANCE SHALL WE HAVE ANY LIABILITY TO YOU FOR ANY LOSS OR DAMAGE OF ANY KIND INCURRED AS A RESULT OF THE USE OF THE SITE OR RELIANCE ON ANY INFORMATION PROVIDED ON THE SITE. YOUR USE OF THE SITE AND YOUR RELIANCE ON ANY INFORMATION ON THE SITE IS SOLELY AT YOUR OWN RISK.
 
@@ -45,10 +45,10 @@ In no event will David7ce, its related partnerships or corporations, or the part
 
 **LOGOS AND TRADEMARKS DISCLAIMER**
 
-All logos and trademarks of third parties referenced on david7ce.github.io are the trademarks and logos of their respective owners. Any inclusion of such trademarks or logos does not imply or constitute any approval, endorsement or sponsorship of David7ce by such owners.
+All logos and trademarks of third parties referenced on david7ce.is-a.dev are the trademarks and logos of their respective owners. Any inclusion of such trademarks or logos does not imply or constitute any approval, endorsement or sponsorship of David7ce by such owners.
 
 **CONTACT US**
 
 Should you have any feedback, comments, requests for technical support or other inquiries, please contact us by email: **<david7ce@outlook.com>**.
 
-This [Disclaimer](https://policymaker.io/disclaimer/) was created for **david7ce.github.io** by [PolicyMaker.io](https://policymaker.io) on 2025-06-05.
+This [Disclaimer](https://policymaker.io/disclaimer/) was created for **david7ce.is-a.dev** by [PolicyMaker.io](https://policymaker.io) on 2025-06-05.

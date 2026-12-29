@@ -17,9 +17,9 @@ Effective date: 2025-06-05
 
 Welcome to **David7ce**.
 
-**David7ce** (“us”, “we”, or “our”) operates **[david7ce.github.io](https://david7ce.github.io/)** (hereinafter referred to as **“Service”**).
+**David7ce** (“us”, “we”, or “our”) operates **[david7ce.is-a.dev](https://david7ce.is-a.dev/)** (hereinafter referred to as **“Service”**).
 
-Our Privacy Policy governs your visit to **[david7ce.github.io](https://david7ce.github.io/)**, and explains how we collect, safeguard and disclose information that results from your use of our Service.
+Our Privacy Policy governs your visit to **[david7ce.is-a.dev](https://david7ce.is-a.dev/)**, and explains how we collect, safeguard and disclose information that results from your use of our Service.
 
 We use your data to provide and improve Service. By using Service, you agree to the collection and use of information in accordance with this policy. Unless otherwise defined in this Privacy Policy, the terms used in this Privacy Policy have the same meanings as in our Terms and Conditions.
 
@@ -27,7 +27,7 @@ Our Terms and Conditions (**“Terms”**) govern all use of our Service and tog
 
 2\. **Definitions**
 
-**SERVICE** means the [david7ce.github.io](https://david7ce.github.io/) website operated by David7ce.
+**SERVICE** means the [david7ce.is-a.dev](https://david7ce.is-a.dev/) website operated by David7ce.
 
 **PERSONAL DATA** means data about a living individual who can be identified from those data (or from those and other information either in our possession or likely to come into our possession).
 
@@ -293,4 +293,4 @@ You are advised to review this Privacy Policy periodically for any changes. Chan
 
 If you have any questions about this Privacy Policy, please contact us by email: **<david7ce@outlook.com>**.
 
-This [Privacy Policy](https://policymaker.io/privacy-policy/) was created for **[david7ce.github.io](https://david7ce.github.io/)** by [PolicyMaker.io](https://policymaker.io) on 2025-06-05.
+This [Privacy Policy](https://policymaker.io/privacy-policy/) was created for **[david7ce.is-a.dev](https://david7ce.is-a.dev/)** by [PolicyMaker.io](https://policymaker.io) on 2025-06-05.

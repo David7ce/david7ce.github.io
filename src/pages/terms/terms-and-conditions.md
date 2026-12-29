@@ -17,7 +17,7 @@ Last updated: 2025-06-05
 
 Welcome to **David7ce** (“Company”, “we”, “our”, “us”)!
 
-These Terms of Service (“Terms”, “Terms of Service”) govern your use of our website located at **david7ce.github.io** (together or individually “Service”) operated by **David7ce**.
+These Terms of Service (“Terms”, “Terms of Service”) govern your use of our website located at **david7ce.is-a.dev** (together or individually “Service”) operated by **David7ce**.
 
 Our Privacy Policy also governs your use of our Service and explains how we collect, safeguard and disclose information that results from your use of our web pages.
 
@@ -181,4 +181,4 @@ BY USING SERVICE OR OTHER SERVICES PROVIDED BY US, YOU ACKNOWLEDGE THAT YOU HAVE
 
 Please send your feedback, comments, requests for technical support by email: **<david7ce@outlook.com>**.
 
-These [Terms of Service](https://policymaker.io/terms-and-conditions/) were created for **david7ce.github.io** by [PolicyMaker.io](https://policymaker.io) on 2025-06-05.
+These [Terms of Service](https://policymaker.io/terms-and-conditions/) were created for **david7ce.is-a.dev** by [PolicyMaker.io](https://policymaker.io) on 2025-06-05.

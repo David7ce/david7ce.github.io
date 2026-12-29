@@ -1,23 +1,77 @@
 ---
+import { readFile } from 'node:fs/promises'
+
 import BaseLayout from '@/layouts/BaseLayout.astro'
 
 // The app list itself lives in public/apps (copied from the app inventory project):
 // app.js draws it inside #apps and takes its language from <html lang>.
+// The same data is also written as plain HTML, for readers without JavaScript and for crawlers.
 interface Props {
   lang: 'en' | 'es'
+}
+
+interface App {
+  name: string
+  desc: string
+  web?: string
+  off?: boolean
 }
 
 const { lang } = Astro.props
 const meta =
   lang === 'es'
-    ? { title: 'Mis apps', description: 'Las aplicaciones que uso y qué pasa con cada una al cambiar de sistema.' }
-    : { title: 'My apps', description: 'The apps I use and what happens to each one when switching systems.' }
+    ? {
+        title: 'Mis apps',
+        description: 'Las aplicaciones y servicios en la nube que uso, y qué pasa con cada uno al cambiar de sistema.'
+      }
+    : {
+        title: 'My apps',
+        description: 'The apps and cloud services I use, and what happens to each one when switching systems.'
+      }
+
+const read = async (name: string) => JSON.parse(await readFile(`public/apps/data/${name}.json`, 'utf-8'))
+const en: Record<string, string> = lang === 'en' ? await read('en') : {}
+const sections = await Promise.all(
+  [
+    { file: 'desktop', title: 'PC' },
+    { file: 'mobile', title: lang === 'es' ? 'Móvil' : 'Mobile' },
+    { file: 'cloud', title: lang === 'es' ? 'Nube' : 'Cloud' }
+  ].map(async ({ file, title }) => ({
+    title,
+    apps: ((await read(file)) as App[])
+      .filter((app) => !app.off)
+      .sort((a, b) => a.name.localeCompare(b.name, lang))
+  }))
+)
 ---
 
 <BaseLayout {meta}>
   <link rel='stylesheet' href='/apps/style.css' />
   <main id='content' class='min-h-screen'>
-    <div id='apps'>{lang === 'es' ? 'Cargando la lista…' : 'Loading the list…'}</div>
+    <div id='apps'>
+      <div data-static>
+        <h1>{meta.title}</h1>
+        <p>{meta.description}</p>
+        {
+          sections.map(({ title, apps }) => (
+            <section>
+              <h2>{title}</h2>
+              <ul>
+                {apps.map((app) => (
+                  <li>
+                    {app.web ? <a href={app.web}>{app.name}</a> : app.name}: {en[app.desc] ?? app.desc}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+      </div>
+    </div>
+    <script is:inline>
+      // With JavaScript the interactive list replaces this one; hide it meanwhile
+      document.querySelector('#apps [data-static]').hidden = true
+    </script>
   </main>
-  <script is:inline src='/apps/app.js'></script>
+  <script is:inline type='module' src='/apps/app.js'></script>
 </BaseLayout>
