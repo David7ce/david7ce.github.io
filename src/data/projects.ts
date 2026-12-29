@@ -86,16 +86,16 @@ export const projectSections: ProjectSectionData[] = [
       {
         name: '🤖 AgenticHub',
         description: {
-          en: 'A control room for AI coding agents: Claude Code, OpenCode and Codex delegate to each other over ACP through one consent gate and an audit log, with an MCP server and a GTD-style panel of repos, AI usage and roadmap.',
-          es: 'Una sala de control para agentes de IA: Claude Code, OpenCode y Codex se delegan tareas mediante ACP con un control de consentimiento y un registro de auditoría, servidor MCP y un panel tipo GTD de repos, uso de IA y roadmap.'
+          en: 'A control room for AI coding agents: a dashboard of repositories, AI usage and roadmap with a local kanban, plus the skills and permissions the current harness needs, including delegation to DeepSeek through OpenCode.',
+          es: 'Una sala de control para agentes de programación: un panel de repos, uso de IA y roadmap con un kanban local, más las skills y permisos que necesita el harness del momento, incluida la delegación a DeepSeek mediante OpenCode.'
         },
-        tech: 'Node.js, JavaScript, ACP, MCP',
+        tech: 'Node.js, JavaScript',
         featured: {
           rank: 1.5,
           kind: { en: 'AI agents', es: 'Agentes de IA' },
           summary: {
-            en: 'A local hub where Claude Code, OpenCode and Codex delegate to each other with consent, audit and an MCP server.',
-            es: 'Un hub local donde Claude Code, OpenCode y Codex se delegan tareas con consentimiento, auditoría y servidor MCP.'
+            en: 'A local control room: repositories, AI usage and a kanban roadmap, with safe delegation to DeepSeek.',
+            es: 'Una sala de control local: repos, uso de IA y roadmap en kanban, con delegación segura a DeepSeek.'
           }
         },
         links: [{ type: 'github', href: 'https://github.com/David7ce/AgenticHub' }]
