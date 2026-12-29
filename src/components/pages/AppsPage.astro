@@ -1,0 +1,23 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+
+// The app list itself lives in public/apps (copied from the app inventory project):
+// app.js draws it inside #apps and takes its language from <html lang>.
+interface Props {
+  lang: 'en' | 'es'
+}
+
+const { lang } = Astro.props
+const meta =
+  lang === 'es'
+    ? { title: 'Mis apps', description: 'Las aplicaciones que uso y qué pasa con cada una al cambiar de sistema.' }
+    : { title: 'My apps', description: 'The apps I use and what happens to each one when switching systems.' }
+---
+
+<BaseLayout {meta}>
+  <link rel='stylesheet' href='/apps/style.css' />
+  <main id='content' class='min-h-screen'>
+    <div id='apps'>{lang === 'es' ? 'Cargando la lista…' : 'Loading the list…'}</div>
+  </main>
+  <script is:inline src='/apps/app.js'></script>
+</BaseLayout>
