@@ -4,6 +4,7 @@
      off (true: desactivada)
    dev (true: lenguaje, compilador o librería; oculto por defecto)
    repo (código fuente)
+   ext (true: servicio en la nube de terceros; sección aparte en Servidor, no se instala)
      pkg     {win, mac, arch, fedora, debian, suse, nixos, flatpak, snap}: "gestor:identificador"
      status  {win, linux, mac, ios}: k disponible (por defecto en win), p a medias, x no disponible, r por revisar
      info    {linux|mac|ios: {note|alt}}   keep {how: critical|config|login, what}
@@ -105,15 +106,17 @@ function draw(){
  $('n').textContent=T(v.length==1?'{0} app':'{0} apps',v.length);
  const G={az:[['','',()=>1]],c:cats().map(c=>[c,c,o=>o.cat==c]),p:Object.keys(SIZE).map(k=>['_'+k,SIZE[k],o=>size(o)==k])}[by];
  if(dir<0)G.reverse();
- let h=G.map(([g,t,f])=>{const l=v.filter(f);if(by=='p')l.sort((a,b)=>dir*(a.mb-b.mb));return l.length?(t?`<h2>${svg(g)}${E(T(t))}</h2>`:'')+`<div class="g">${l.map(cell).join('')}</div>`:''}).join('')||`<p>${T('Ninguna app coincide con los filtros.')}</p>`;
- $('list').innerHTML=h}
+ const ext=v.filter(o=>o.ext),own=v.filter(o=>!o.ext);
+ let h=G.map(([g,t,f])=>{const l=own.filter(f);if(by=='p')l.sort((a,b)=>dir*(a.mb-b.mb));return l.length?(t?`<h2>${svg(g)}${E(T(t))}</h2>`:'')+`<div class="g">${l.map(cell).join('')}</div>`:''}).join('');
+ if(ext.length)h+=`<h2>${svg('_cloud')}${T('Servicios en la nube')}</h2><p class="note">${T('Corren en servidores de terceros: no se instalan.')}</p><div class="g">${ext.map(cell).join('')}</div>`;
+ $('list').innerHTML=h||`<p>${T('Ninguna app coincide con los filtros.')}</p>`}
 
 const sources=()=>to=='nixos'?'':`<h2>${T('Instalar con')}</h2><div class="src">${opts(SRC).map(([k,x])=>`<button data-src="${k}" aria-pressed="${k==src}">${k=='native'?S().pm:x.n}</button>`).join('')}</div><p>${src=='native'?T('Usa los paquetes de {0}. Lo que falte, con Flatpak.',S().n):T('Primero {0}. Lo que falte, con los paquetes de {1} o Flatpak.',SRC[src].n,S().n)}</p>`;
 
 /* ---------- Comandos ---------- */
 const one=p=>{const[m,...r]=p.split(':'),n=r.join(':'),g=MGR.find(x=>x[0]==m);return m=='nix'?(to=='nixos'?'nix profile install nixpkgs#':'NIXPKGS_ALLOW_UNFREE=1 nix profile install --impure nixpkgs#')+n:m=='snap-classic'?'sudo snap install --classic '+n:(g[2]||g[1])+n};
 function command(){const g={},man=[];let skip=0,n=0;
- for(const o of shown()){if(o.off||stat(o)!='k'){skip++;continue}const[m,...r]=pkg(o).split(':'),id=r.join(':');if(!/^[\w.+@\/-]+$/.test(id))man.push(o.name);else{(g[m]??=new Set).add(id);n++}}
+ for(const o of shown().filter(o=>!o.ext)){if(o.off||stat(o)!='k'){skip++;continue}const[m,...r]=pkg(o).split(':'),id=r.join(':');if(!/^[\w.+@\/-]+$/.test(id))man.push(o.name);else{(g[m]??=new Set).add(id);n++}}
  if(g.aur&&g.pacman){g.aur=new Set([...g.pacman,...g.aur]);delete g.pacman}
  const c=g.nix&&to=='nixos'?`nixpkgs.config.allowUnfree = true;\nenvironment.systemPackages = with pkgs; [\n  ${[...g.nix].join(' ')}\n];`:MGR.filter(x=>g[x[0]]).map(x=>x[1]+[...g[x[0]]].map(n=>x[0]=='nix'?'nixpkgs#'+n:n).join(' ')).concat([...g['snap-classic']||[]].map(n=>'sudo snap install --classic '+n)).join(' && ');
  return{c,man,skip,n}}
@@ -136,7 +139,7 @@ function detail(){const o=ITEMS.find(x=>x.id==cur);if(!o){$('da').close();return
  $('det').innerHTML=`<div class="hd">${ico(o.id,o.cat,'',o.icon)}<h2>${E(o.name)}<small>${E(T(o.cat))} · ${LIC[o.lic]} · ${T(KIND[o.kind])}${sec=='d'?' · '+(o.mb?o.mb.toLocaleString(LANG)+' MB':T(SIZE[size(o)])+T(' (estimado)')):''}</small></h2><button class="r" data-x aria-label="${T('Cerrar')}">${svg('_x')}</button></div>
 ${o.desc?`<p>${E(T(o.desc))}</p>`:''}<div class="go">${a(https(o.web),T('Web oficial'),'_web')}${a(https(o.repo),T('Código'),'Desarrollo')}${sec=='m'?a(play(o),'Google Play','_shop')+a(apple(o),'App Store','_shop'):''}${/^9[A-Z0-9]{11}$/.test(ms)?a('https://apps.microsoft.com/detail/'+ms,'Microsoft Store','_shop'):''}</div>
 ${s!='k'||n?`<p>${s!='k'?`<b>${T('{0} en {1}.',T(ST[s]),S().n)}</b> `:''}${E(n)}</p>`:''}
-${p?box(T('Instalar en {0}',S().n),one(p)):o.image?(to=='freebsd'?`<p>${T('FreeBSD no tiene Docker: mira cómo instalarla en su web.')}</p>`:box(T('Descargar con Docker'),'docker pull '+o.image)):sec!='m'&&s=='k'?`<p>${T('En {0} se instala a mano desde su web.',S().n)}</p>`:''}
+${p?box(T('Instalar en {0}',S().n),one(p)):o.image?(to=='freebsd'?`<p>${T('FreeBSD no tiene Docker: mira cómo instalarla en su web.')}</p>`:box(T('Descargar con Docker'),'docker pull '+o.image)):sec!='m'&&s=='k'&&!o.ext?`<p>${T('En {0} se instala a mano desde su web.',S().n)}</p>`:''}
 ${o.keep?`<h3>${T(o.sec=='v'?'Si cambias de proveedor o cuenta':'Al cambiar de equipo')}</h3><div class="kp">${svg(o.keep.how=='login'?'_cloud':'_file')}<span>${T({login:'Se recupera al iniciar sesión. ',critical:'Sin copia se pierde. ',config:'Configuración que conservar. '}[o.keep.how]||'')}${E(T(o.keep.what))}</span></div>`:''}
 ${other?`<details><summary>${T('Otros sistemas')}</summary><ul class="os">${other}</ul></details>`:''}
 <div class="st" role="status"></div>`}

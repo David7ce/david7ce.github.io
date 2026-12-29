@@ -97,6 +97,7 @@ h1{font-size:clamp(26px,5vw,40px)}
 #lx{display:none;border:0;overflow:auto;max-height:70dvh}#lx:popover-open{display:grid}
 dialog::backdrop{overscroll-behavior:contain;overflow:hidden}
 @media(max-width:360px){#sec svg,.pk button:not(.dir)>svg{display:none}}
+#list .note{margin:-4px 0 14px;font-size:14px;color:var(--soft)}
 .dv{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:15px;font-weight:500}
 #dvs{display:flex;gap:4px;background:var(--chip);border-radius:14px;padding:3px}
 #dvs button{min-height:40px;padding:0 12px;border-radius:11px;font-size:14px}
