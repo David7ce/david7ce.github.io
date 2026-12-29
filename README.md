@@ -31,6 +31,7 @@ Content lives in `src/data/`, so a change is made once and appears in both langu
 | --- | --- |
 | `stack.ts` | Tools on the Stack page (name, description in `en`/`es`, link, icon in `src/assets/software/`) |
 | `projects.ts` | Projects page sections and subsections; set `featured: { rank, summary }` on a project to show it on the home page |
+| `codingAgents.ts` | Coding agents comparison page |
 | `skills.ts` | Technology groups on the home and About pages |
 | `home.ts`, `about.ts` | Home and About texts |
 | `case-studies.ts` | Case studies (the page template is `CaseStudyPage.astro`, linked from a project with a `case-study` link) |

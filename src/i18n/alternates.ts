@@ -4,6 +4,7 @@ const pagePairs: [string, string][] = [
   ['blog', 'blog'],
   ['stack', 'stack'],
   ['apps', 'apps'],
+  ['coding-agents', 'agentes-de-codigo'],
   ['projects', 'proyectos'],
   ['projects/tenerife-comercio', 'proyectos/tenerife-comercio'],
   ['about-me', 'sobre-mi'],

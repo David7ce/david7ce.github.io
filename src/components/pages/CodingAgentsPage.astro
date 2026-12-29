@@ -1,0 +1,282 @@
+---
+import {
+  cards,
+  index,
+  meta,
+  names,
+  others,
+  reviewed,
+  runs,
+  sources,
+  uses
+} from '@/data/codingAgents'
+import { t, type Lang } from '@/data/i18n'
+
+import PageLayout from '@/layouts/CommonPage.astro'
+
+interface Props {
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const es = lang === 'es'
+const s = (en: string, esText: string) => (es ? esText : en)
+const n = (value: number, digits: number) =>
+  value.toLocaleString(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits })
+
+// sign: 1 when lower is better
+const measures = [
+  { label: s('Cost', 'Coste'), sign: 1, format: (v: number) => `${n(v, 2)} $` },
+  { label: s('Score', 'Nota'), sign: -1, format: (v: number) => `${n(v, 1)}${es ? ' %' : '%'}` },
+  { label: s('Time', 'Tiempo'), sign: 1, format: (v: number) => `${n(v, 0)} min` }
+]
+const charts = Object.values(runs).flatMap((agents, model) =>
+  measures.map((measure, i) => {
+    const bars = Object.entries(agents).sort((a, b) => measure.sign * (a[1][i] - b[1][i]))
+    const max = Math.max(...bars.map(([, v]) => v[i]))
+    return {
+      key: `${model}-${i}`,
+      bars: bars.map(([agent, v]) => ({
+        agent,
+        width: (v[i] / max) * 100,
+        text: measure.format(v[i])
+      }))
+    }
+  })
+)
+const headings = [
+  ['pick', s('Top 3', 'Top 3')],
+  ['same-model', s('Same model', 'El mismo modelo')],
+  ['quality', s('Quality', 'Calidad')],
+  ['pros-cons', s('Best and worst', 'Lo mejor y lo peor')],
+  ['others', s('Others', 'Otros')],
+  ['sources', s('Sources', 'Fuentes')]
+].map(([slug, text]) => ({ depth: 2, slug, text }))
+---
+
+<PageLayout title={t(meta.title, lang)} {headings}>
+  <div class='agents'>
+    <p>
+      {s(
+        'None wins at everything. With the same model cost changes a lot; how much quality changes depends on the model. Say what matters most to you.',
+        'Ninguno gana en todo. Con el mismo modelo el coste cambia mucho; cuánto cambia la calidad depende del modelo. Di qué te importa más.'
+      )}
+    </p>
+
+    <h2 id='pick'>Top 3</h2>
+    <p>
+      <label>
+        {s('What matters most', 'Qué te importa más')}
+        <select id='use'>
+          {uses.map((use, i) => (
+            <option value={i}>{t(use.title, lang)}</option>
+          ))}
+        </select>
+      </label>
+    </p>
+    {uses.map((use, i) => (
+      <div data-use={i} hidden={i > 0}>
+        <ol>
+          {use.top.map(([agent, text]) => (
+            <li>
+              <strong>{names[agent]}</strong>: {t(text, lang)}
+            </li>
+          ))}
+        </ol>
+        <p class='small'>{t(use.why, lang)}</p>
+      </div>
+    ))}
+
+    <h2 id='same-model'>
+      {s('The same model in different agents', 'El mismo modelo en distintos agentes')}
+    </h2>
+    <p>
+      <label>
+        {s('Model', 'Modelo')}
+        <select id='model'>
+          {Object.keys(runs).map((model, i) => (
+            <option value={i}>{model}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        {s('Measure', 'Medida')}
+        <select id='measure'>
+          {measures.map((m, i) => (
+            <option value={i}>{m.label}</option>
+          ))}
+        </select>
+      </label>
+    </p>
+    {charts.map((chart, i) => (
+      <ul data-chart={chart.key} hidden={i > 0}>
+        {chart.bars.map((bar) => (
+          <li>
+            <span>{names[bar.agent]}</span>
+            <strong>{bar.text}</strong>
+            <div class='bar' aria-hidden='true'>
+              <i style={`width:${bar.width}%`} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    ))}
+    <p class='small'>
+      {s(
+        'Vals AI, 155 tasks, December 2026. Scores differ by up to 6 points: within the margin of error.',
+        'Vals AI, 155 tareas, diciembre de 2026. Las notas difieren hasta 6 puntos: dentro del margen de error.'
+      )}
+    </p>
+
+    <h2 id='quality'>{s('Quality depends on the model', 'La calidad depende del modelo')}</h2>
+    <div class='grid'>
+      {Object.entries(index).map(([model, scores]) => (
+        <div>
+          <h3>{model}</h3>
+          <ul data-index>
+            {scores.map(([agent, score]) => (
+              <li>
+                <span>{names[agent]}</span>
+                <strong>{n(score, 1)}</strong>
+                <div class='bar' aria-hidden='true'>
+                  <i style={`width:${(score / scores[0][1]) * 100}%`} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+    <p class='small'>
+      {s(
+        'Benchgen index from 0 to 100, with Artificial Analysis data, 7 December 2026. Gaps under 2 points count as a tie. Benchgen sells evaluation tools.',
+        'Índice de Benchgen de 0 a 100, con datos de Artificial Analysis, 7 de diciembre de 2026. Menos de 2 puntos de diferencia es empate. Benchgen vende herramientas de evaluación.'
+      )}
+    </p>
+
+    <h2 id='pros-cons'>{s('The best and the worst of each', 'Lo mejor y lo peor de cada uno')}</h2>
+    <div class='grid'>
+      {cards.map((card) => (
+        <div>
+          <h3>{names[card.agent]}</h3>
+          <p>{t(card.good, lang)}</p>
+          <p>
+            <strong>{s('But:', 'Pero:')}</strong> {t(card.bad, lang)}
+          </p>
+          <p class='small'>
+            {s('Licence', 'Licencia')}: {t(card.license, lang)}
+          </p>
+        </div>
+      ))}
+    </div>
+
+    <h2 id='others'>{s('Others worth a look', 'Otros que mirar')}</h2>
+    <dl class='grid'>
+      {others.map(([name, text]) => (
+        <div>
+          <dt>{name}</dt>
+          <dd>{t(text, lang)}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <h2 id='sources'>{s('Where it comes from', 'De dónde sale')}</h2>
+    <p>
+      {s(
+        'The top 3 is a provisional assessment from these sources, not a measurement. It was written with Claude, a model made by Anthropic, which also makes Claude Code. Reviewed on ',
+        'El top 3 es una valoración provisional a partir de estas fuentes, no una medición. Está escrito con Claude, un modelo de Anthropic, que también hace Claude Code. Revisado el '
+      )}
+      {t(reviewed, lang)}.
+    </p>
+    <ul>
+      {sources.map(([name, url]) => (
+        <li>
+          <a href={url}>{t(name, lang)}</a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</PageLayout>
+
+<script>
+  const value = (id: string) => document.querySelector<HTMLSelectElement>(id)?.value
+  const show = (attribute: string, key: string) => {
+    for (const el of document.querySelectorAll<HTMLElement>(`[data-${attribute}]`))
+      el.hidden = el.getAttribute(`data-${attribute}`) !== key
+  }
+  const draw = () => {
+    show('use', `${value('#use')}`)
+    show('chart', `${value('#model')}-${value('#measure')}`)
+  }
+  for (const id of ['#use', '#model', '#measure'])
+    document.querySelector(id)?.addEventListener('change', draw)
+  draw()
+</script>
+
+<style>
+  .agents :is(h2, h3) {
+    font-weight: 600;
+    margin-top: 2rem;
+  }
+  .agents h2 {
+    font-size: 1.35rem;
+  }
+  .agents h3 {
+    margin-top: 0;
+  }
+  .agents p {
+    margin-block: 0.5rem;
+  }
+  .agents a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .agents label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-right: 1rem;
+  }
+  .agents select {
+    min-height: 2.75rem;
+    padding-inline: 0.75rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: 0.5rem;
+    background: hsl(var(--background));
+  }
+  .agents ol {
+    list-style: decimal;
+    padding-left: 1.5rem;
+  }
+  .small {
+    font-size: 0.875rem;
+    color: hsl(var(--muted-foreground));
+  }
+  .grid {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .grid dt {
+    font-weight: 600;
+  }
+  [data-chart] li,
+  [data-index] li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin-block: 0.75rem;
+  }
+  .bar {
+    width: 100%;
+    height: 0.75rem;
+    border-radius: 99px;
+    background: hsl(var(--muted));
+  }
+  .bar i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: hsl(var(--primary));
+  }
+</style>

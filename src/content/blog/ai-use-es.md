@@ -148,6 +148,10 @@ La clave está en entender que **la IA es una utilidad**: como la energía, debe
 
 El futuro de la IA apunta hacia la **descentralización de la plataforma**. El valor no estará en el portal web de OpenAI o Google, sino en cómo el usuario integra modelos avanzados en sus propias herramientas de trabajo. A medida que los modelos se vuelven más eficientes, veremos un auge del **Local AI (Edge Computing)**, donde la potencia de cálculo local permitirá ejecutar modelos privados, sin conexión a internet, garantizando total privacidad y reduciendo la dependencia de terceros.
 
+## Para seguir
+
+- [¿Qué agente de código te conviene?](/es/agentes-de-codigo)
+
 ## Referencias
 
 - Precios por modelo de IAs:

@@ -148,6 +148,10 @@ The key is understanding that **AI is a utility**: like electricity, it must be 
 
 The future of AI points toward **platform decentralization**. Value will not reside in the OpenAI or Google web portals, but in how users integrate advanced models into their own specialized tools. As models become more efficient, we will see a surge in **Local AI (Edge Computing)**. Local processing power will allow users to run private models without an internet connection, ensuring total data privacy and reducing reliance on third-party providers.
 
+## Keep reading
+
+- [Which coding agent suits you?](/en/coding-agents)
+
 ## References
 
 - AI model pricing:
