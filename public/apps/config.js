@@ -103,6 +103,6 @@ const KIND = { gui: 'Gráfica', cli: 'Terminal', both: 'Gráfica y terminal' },
 const LIC = { foss: 'FOSS', freemium: 'Freemium', premium: 'Premium' },
   LG = { foss: '_foss', freemium: '_free', premium: '_paid' }
 const LX = Object.keys(SYS).filter((k) => SYS[k].lx),
-  DARK = ['kudu', 'zed', 'm-chess-com']
+  DARK = ['kudu', 'zed']
 
 export { SEC, SYS, MGR, REMOTE, ST, SG, KIND, SIZE, BY, LIC, LG, LX, DARK }
