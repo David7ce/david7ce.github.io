@@ -127,5 +127,6 @@
 {"id": "m-syncthing-fork", "name": "Syncthing-Fork", "cat": "Archivos", "kind": "gui", "desc": "Sincroniza carpetas entre dispositivos.", "status": {"ios": "x"}, "android": "com.github.catfriend1.syncthingandroid", "info": {"ios": {"alt": "Möbius Sync"}}, "lic": "foss"},
 {"id": "m-meshtastic", "name": "Meshtastic", "cat": "Red", "kind": "gui", "desc": "Mensajes por radio LoRa, sin cobertura.", "status": {"ios": "k"}, "android": "com.geeksville.mesh", "appstore": "meshtastic/id1586432531", "lic": "foss"},
 {"id": "m-pcacpdroid", "name": "PCAPdroid", "cat": "Red", "kind": "gui", "desc": "Captura el tráfico de red del móvil.", "status": {"ios": "x"}, "android": "com.emanuelef.remote_capture", "lic": "foss"},
-{"id": "m-rf-analyzer", "name": "RF Analyzer", "cat": "Red", "kind": "gui", "desc": "Analiza el espectro con un receptor SDR.", "status": {"ios": "x"}, "android": "com.mantz_it.rfanalyzer", "lic": "foss"}
+{"id": "m-rf-analyzer", "name": "RF Analyzer", "cat": "Red", "kind": "gui", "desc": "Analiza el espectro con un receptor SDR.", "status": {"ios": "x"}, "android": "com.mantz_it.rfanalyzer", "lic": "foss"},
+{"id": "m-vysetv", "name": "VyseTV", "cat": "Vídeo", "kind": "gui", "desc": "Películas, series, anime, TV en directo, música y manga en una app.", "web": "https://vysetv.cc/", "repo": "https://gitlab.com/ayman707-ux/vysetv", "lic": "foss", "icon": "icons/vysetv.svg", "status": {"ios": "k"}}
 ]
