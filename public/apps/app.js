@@ -5,7 +5,7 @@
    dev (true: lenguaje, compilador o librería; oculto por defecto)
    repo (código fuente)
    ext (true: servicio en la nube de terceros; no se instala)
-   use (nube: past, idle o rec [desactivado y recomendado]; sin él, en uso)
+   use (nube: idle [desactivado]; sin él, en uso)
      pkg     {win, mac, arch, fedora, debian, suse, nixos, flatpak, snap}: "gestor:identificador"
              (ubuntu y mint heredan de debian: solo se ponen si cambian; "" = sin paquete)
      status  {win, linux, mac, ios}: k disponible (por defecto en win), p a medias, x no disponible, r por revisar
@@ -51,12 +51,9 @@ let fl = ok(ls('lic'), LIC, ''),
 const use = (o) => o.use || 'mine'
 const USE = {
   mine: ['En uso', '_k'],
-  past: ['Usados antes', '_undo'],
   idle: ['Desactivadas', '_pause']
 }
-const USE1 = { mine: 'En uso', past: 'Lo usé antes', idle: 'Desactivado', rec: 'Desactivado, recomendado' }
-// lo recomendado que no uso se filtra como desactivado; solo lo distingue su insignia
-const group = (o) => (use(o) == 'rec' ? 'idle' : use(o))
+const USE1 = { mine: 'En uso', idle: 'Desactivado' }
 const same = (a, b) => a.localeCompare(b, LANG, { sensitivity: 'base' })
 const norm = (r) => ({
   ...r,
@@ -110,7 +107,7 @@ function hit(o, skip) {
   return (
     (!q || [o.name, T(o.cat), T(o.desc || '')].join(' ').toLowerCase().includes(q)) &&
     (skip == 'l' || !fl || o.lic == fl) &&
-    (!f || f == 'off' || (sec == 'c' ? group(o) == f : stat(o) == f)) &&
+    (!f || f == 'off' || (sec == 'c' ? use(o) == f : stat(o) == f)) &&
     (skip == 'c' || !fc || o.cat == fc)
   )
 }
@@ -129,7 +126,7 @@ function ico(id, cat, badge = '', img) {
 const seg = (k, g, t, on, a, n) =>
   `<button data-${a}="${k}" aria-pressed="${on}">${svg(g)}<span>${t}</span>${n === undefined ? '' : ` <b>${n}</b>`}</button>`
 const badge = (o, s) => {
-  const g = o.sec == 'c' ? { past: '_undo', rec: '_free' }[use(o)] || '' : s == 'p' || s == 'r' ? SG[s] : ''
+  const g = o.sec == 'c' ? '' : s == 'p' || s == 'r' ? SG[s] : ''
   return g ? `<em>${svg(g)}</em>` : ''
 }
 const cell = (o) => {
@@ -181,7 +178,7 @@ function draw() {
               T(t),
               fs == k,
               'st',
-              num('s', (o) => group(o) == k)
+              num('s', (o) => use(o) == k)
             )
           )
           .join('')
@@ -227,7 +224,7 @@ function draw() {
   let h = v.length ? `<div class="g">${v.map(cell).join('')}</div>` : ''
   if (cl && h)
     h =
-      `<p class="note">${T('En gris, lo que no uso. La flecha marca lo que usé antes y la estrella lo que recomiendo.')}</p>` +
+      `<p class="note">${T('En gris, lo que no uso.')}</p>` +
       h
   $('list').innerHTML = h || `<p>${T('Ninguna app coincide con los filtros.')}</p>`
   url()
@@ -519,7 +516,7 @@ function bind() {
     )
   const bag = (h) =>
     inSec()
-      .filter((o) => o.keep?.how == h && !o.off && !['past', 'idle', 'rec'].includes(o.use))
+      .filter((o) => o.keep?.how == h && !o.off && o.use != 'idle')
       .sort((a, b) => same(a.name, b.name))
   const KEEP = [
     ['critical', 'Sin copia se pierde', '_file'],
