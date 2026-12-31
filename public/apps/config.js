@@ -98,11 +98,10 @@ const REMOTE = 'flatpak remote-add --if-not-exists flathub https://dl.flathub.or
 const ST = { k: 'Disponible', p: 'A medias', x: 'No disponible', r: 'Por revisar' },
   SG = { k: '_k', p: '_p', x: '_off', r: '_r' }
 const KIND = { gui: 'Gráfica', cli: 'Terminal', both: 'Gráfica y terminal' },
-  SIZE = { L: 'Ligera', M: 'Media', P: 'Pesada' },
-  BY = { az: 'Nombre', c: 'Categoría', p: 'Peso' }
+  SIZE = { L: 'Ligera', M: 'Media', P: 'Pesada' }
 const LIC = { foss: 'FOSS', freemium: 'Freemium', premium: 'Premium' },
   LG = { foss: '_foss', freemium: '_free', premium: '_paid' }
 const LX = Object.keys(SYS).filter((k) => SYS[k].lx),
   DARK = ['kudu', 'zed']
 
-export { SEC, SYS, MGR, REMOTE, ST, SG, KIND, SIZE, BY, LIC, LG, LX, DARK }
+export { SEC, SYS, MGR, REMOTE, ST, SG, KIND, SIZE, LIC, LG, LX, DARK }

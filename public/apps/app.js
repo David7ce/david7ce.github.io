@@ -5,7 +5,7 @@
    dev (true: lenguaje, compilador o librería; oculto por defecto)
    repo (código fuente)
    ext (true: servicio en la nube de terceros; no se instala)
-   use (nube: sometimes, past o rec; sin él, en uso)
+   use (nube: past, idle o rec [desactivado y recomendado]; sin él, en uso)
      pkg     {win, mac, arch, fedora, debian, suse, nixos, flatpak, snap}: "gestor:identificador"
              (ubuntu y mint heredan de debian: solo se ponen si cambian; "" = sin paquete)
      status  {win, linux, mac, ios}: k disponible (por defecto en win), p a medias, x no disponible, r por revisar
@@ -16,7 +16,7 @@
    Añadir un sistema: una línea en SYS y su clave en pkg. Añadir una sección: una línea en SEC y su JSON.
    Se pinta dentro de <div id="apps">. Los textos van en español; con <html lang="en"> se traducen
    con data/en.json (clave: el texto en español). */
-import { SEC, SYS, MGR, REMOTE, ST, SG, KIND, SIZE, BY, LIC, LG, LX, DARK } from './config.js'
+import { SEC, SYS, MGR, REMOTE, ST, SG, KIND, SIZE, LIC, LG, LX, DARK } from './config.js'
 
 const BASE = new URL('.', import.meta.url).href,
   LANG = (document.documentElement.lang || 'es').slice(0, 2)
@@ -41,24 +41,22 @@ const KEY = { d: 'to', m: 'mo', c: 'co' },
 const saved = (k) => (SYS[ls(KEY[k])]?.s.includes(k) ? ls(KEY[k]) : DEF[k])
 let last = { d: saved('d'), m: saved('m'), c: 'web' },
   to = last[sec]
-let dir = ls('dir') == '-1' ? -1 : 1,
-  by = ok(ls('by'), BY, 'az'),
-  fl = ok(ls('lic'), LIC, ''),
+let fl = ok(ls('lic'), LIC, ''),
   fs = '',
   fc = '',
   cur = '',
-  menu = '',
   fopen = false
 
 /* ---------- Modelo ---------- */
 const use = (o) => o.use || 'mine'
 const USE = {
   mine: ['En uso', '_k'],
-  sometimes: ['A veces', '_p'],
-  past: ['Antes', '_undo'],
-  rec: ['Recomendados', '_free']
+  past: ['Usados antes', '_undo'],
+  idle: ['Desactivadas', '_pause']
 }
-const USE1 = { mine: 'En uso', sometimes: 'A veces', past: 'Lo usé antes', rec: 'Recomendado' }
+const USE1 = { mine: 'En uso', past: 'Lo usé antes', idle: 'Desactivado', rec: 'Desactivado, recomendado' }
+// lo recomendado que no uso se filtra como desactivado; solo lo distingue su insignia
+const group = (o) => (use(o) == 'rec' ? 'idle' : use(o))
 const same = (a, b) => a.localeCompare(b, LANG, { sensitivity: 'base' })
 const norm = (r) => ({
   ...r,
@@ -92,6 +90,7 @@ const info = (o) => {
       ? ''
       : T(i.note || '')
 }
+// lo de desarrollo (lenguajes, librerías y MCP): oculto, junto a las apps o solo
 const DEV = { hide: 'Ocultos', all: 'Incluidos', only: 'Solo' }
 let dev = ls('dev') == '1' ? 'all' : ok(ls('dev'), DEV, 'hide')
 const inGroup = () => ITEMS.filter((o) => o.sec == sec)
@@ -111,14 +110,14 @@ function hit(o, skip) {
   return (
     (!q || [o.name, T(o.cat), T(o.desc || '')].join(' ').toLowerCase().includes(q)) &&
     (skip == 'l' || !fl || o.lic == fl) &&
-    (!f || f == 'off' || (sec == 'c' ? use(o) == f : stat(o) == f)) &&
+    (!f || f == 'off' || (sec == 'c' ? group(o) == f : stat(o) == f)) &&
     (skip == 'c' || !fc || o.cat == fc)
   )
 }
 const shown = () =>
   inSec()
     .filter((o) => hit(o))
-    .sort((a, b) => dir * same(a.name, b.name))
+    .sort((a, b) => same(a.name, b.name))
 
 /* ---------- Dibujo ---------- */
 const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC.glyph[k] || IC.glyph._all}</svg>`
@@ -130,7 +129,7 @@ function ico(id, cat, badge = '', img) {
 const seg = (k, g, t, on, a, n) =>
   `<button data-${a}="${k}" aria-pressed="${on}">${svg(g)}<span>${t}</span>${n === undefined ? '' : ` <b>${n}</b>`}</button>`
 const badge = (o, s) => {
-  const g = o.sec == 'c' ? (use(o) == 'mine' ? '' : USE[use(o)][1]) : s == 'p' || s == 'r' ? SG[s] : ''
+  const g = o.sec == 'c' ? { past: '_undo', rec: '_free' }[use(o)] || '' : s == 'p' || s == 'r' ? SG[s] : ''
   return g ? `<em>${svg(g)}</em>` : ''
 }
 const cell = (o) => {
@@ -145,7 +144,6 @@ function draw() {
     d = sec == 'd',
     cl = sec == 'c',
     num = (k, f) => L.filter((o) => hit(o, k) && f(o)).length
-  if (!d && by == 'p') by = 'az'
   $('sec').innerHTML = opts(SEC)
     .map(([k, x]) => seg(k, k == 'c' ? '_cloud' : '_' + k, T(x.n), k == sec, 'sec'))
     .join('')
@@ -163,12 +161,6 @@ function draw() {
     .join('')
   $('cmd').hidden = sec == 'm' || cl
   $('dk').hidden = cl
-  const hid = inGroup().filter((o) => o.dev).length
-  $('dv').hidden = !hid
-  $('dvl').textContent = T('Lenguajes y librerías ({0})', hid)
-  $('dvs').innerHTML = opts(DEV)
-    .map(([k, x]) => `<button data-dev="${k}" aria-pressed="${k == dev}">${T(x)}</button>`)
-    .join('')
   const idle = L.filter((o) => o.off).length
   if (fs == 'off' && !idle) fs = ''
   $('fs').innerHTML =
@@ -189,7 +181,7 @@ function draw() {
               T(t),
               fs == k,
               'st',
-              num('s', (o) => use(o) == k)
+              num('s', (o) => group(o) == k)
             )
           )
           .join('')
@@ -201,12 +193,12 @@ function draw() {
           'st',
           num('s', (o) => stat(o) == 'k')
         ) + (idle ? seg('off', '_pause', T('Desactivadas'), fs == 'off', 'st', idle) : ''))
-  const pick = (m, g, t, x, on) =>
-    `<button data-m="${m}"${on ? ' data-on' : ''}>${svg(g)}<span><small>${t}</small>${E(x)}</span>${m == 'o' ? '' : svg('_c')}</button>`
-  $('pk').innerHTML =
-    pick('c', fc || '_all', T('Categoría'), T(fc || 'Todas'), fc) +
-    (cl ? '' : pick('b', '_g', T('Orden'), T(BY[by]))) +
-    `<button class="dir" data-m="o" aria-label="${T(dir > 0 ? 'Orden ascendente: invertir' : 'Orden descendente: invertir')}">${svg(dir > 0 ? '_up' : '_dn')}</button>`
+  // interruptor aparte: no filtra como los demás, añade lo de desarrollo a la lista
+  const hid = inGroup().filter((o) => o.dev && !o.off).length,
+    withDev = dev != 'hide' || !!$('q').value.trim()
+  if (hid)
+    $('fs').innerHTML += `<span class="split">${seg('', 'Desarrollo', T('CLI dev'), withDev, 'dev', hid)}<button data-dev="only" aria-pressed="${dev == 'only'}" aria-label="${T('Solo CLI dev')}">${T('Solo')}</button></span>`
+  $('pk').innerHTML = `<button data-m="c"${fc ? ' data-on' : ''}>${svg(fc || '_all')}<span><small>${T('Categoría')}</small>${E(T(fc || 'Todas'))}</span>${svg('_c')}</button>`
   const dk = (k, n, on, i = k, t = k) =>
     `<button data-to="${t}" aria-pressed="${on}">${ico('_' + i, '', '', SYS[i]?.img)}<span>${n}</span></button>`
   const lxb = d ? dk('linux', 'Linux', !!S().lx, 'linux', distro) : ''
@@ -216,7 +208,7 @@ function draw() {
       .filter(([, x]) => x.s.includes(sec) && !x.lx)
       .map(([k]) => btn(k))
       .join('') + lxb
-  const on = [fl, fs, fc, !$('dv').hidden && dev != 'hide'].filter(Boolean).length
+  const on = [fl, fs, fc, sec == 'd' && dev != 'hide'].filter(Boolean).length
   $('fbtn').innerHTML = `${svg('_flt')}<span>${T('Filtros')}</span>${on ? `<b>${on}</b>` : ''}`
   $('fbtn').setAttribute('aria-expanded', fopen)
   $('flt').classList.toggle('open', fopen)
@@ -232,22 +224,10 @@ function draw() {
   $('n').textContent = cl
     ? T(v.length == 1 ? '{0} servicio' : '{0} servicios', v.length)
     : T(v.length == 1 ? '{0} app' : '{0} apps', v.length)
-  const G = {
-    az: [['', '', () => 1]],
-    c: cats().map((c) => [c, c, (o) => o.cat == c]),
-    p: Object.keys(SIZE).map((k) => ['_' + k, SIZE[k], (o) => size(o) == k])
-  }[cl ? 'c' : by]
-  if (dir < 0) G.reverse()
-  let h = G.map(([g, t, f]) => {
-    const l = v.filter(f)
-    if (by == 'p') l.sort((a, b) => dir * (a.mb - b.mb))
-    return l.length
-      ? (t ? `<h2>${svg(g)}${E(T(t))}</h2>` : '') + `<div class="g">${l.map(cell).join('')}</div>`
-      : ''
-  }).join('')
+  let h = v.length ? `<div class="g">${v.map(cell).join('')}</div>` : ''
   if (cl && h)
     h =
-      `<p class="note">${T('Las insignias marcan lo que uso a veces, lo que usé antes y lo recomendado.')}</p>` +
+      `<p class="note">${T('En gris, lo que no uso. La flecha marca lo que usé antes y la estrella lo que recomiendo.')}</p>` +
       h
   $('list').innerHTML = h || `<p>${T('Ninguna app coincide con los filtros.')}</p>`
   url()
@@ -469,59 +449,37 @@ function bind() {
     }
   }
   $('q').addEventListener('input', draw)
-  $('dvs').onclick = (e) => {
+  $('fs').addEventListener('click', (e) => {
     const k = near(e, 'dev')
-    if (!k) return
-    dev = k
-    ls('dev', k)
+    if (k === undefined) return
+    // «Solo» aísla lo de desarrollo; el otro botón lo añade a las apps o lo quita
+    dev = k == 'only' ? (dev == 'only' ? 'hide' : 'only') : dev == 'hide' ? 'all' : 'hide'
+    ls('dev', dev)
     fc = ''
-    redo(`[data-dev=${k}]`)
-  }
+    redo(`#fs [data-dev="${k}"]`)
+  })
   $('pk').onclick = (e) => {
-    const m = near(e, 'm')
-    if (!m) return
-    if (m == 'o') {
-      dir = -dir
-      ls('dir', dir)
-      redo('[data-m=o]')
-      return
-    }
-    menu = m
+    if (!near(e, 'm')) return
     const L = inSec(),
       n = (k, f) => L.filter((o) => hit(o, k) && f(o)).length,
       it = (v, g, t, on, c) =>
         `<button data-v="${E(v)}" aria-pressed="${on}">${svg(g)}<span>${E(T(t))}</span>${c === undefined ? '' : `<b>${c}</b>`}</button>`
-    $('mt').textContent = T({ c: 'Categoría', b: 'Ordenar por' }[m])
+    $('mt').textContent = T('Categoría')
     $('mn').innerHTML =
-      m == 'c'
-        ? it(
-            '',
-            '_all',
-            'Todas',
-            !fc,
-            n('c', () => 1)
-          ) +
-          cats()
-            .map((x) => [x, n('c', (o) => o.cat == x)])
-            .filter(([x, c]) => c || x == fc)
-            .map(([x, c]) => it(x, x, x, fc == x, c))
-            .join('')
-        : opts(BY)
-            .filter(([k]) => k != 'p' || sec == 'd')
-            .map(([k, x]) => it(k, { az: '_az', c: '_all', p: '_P' }[k], x, by == k))
-            .join('')
+      it('', '_all', 'Todas', !fc, n('c', () => 1)) +
+      cats()
+        .map((x) => [x, n('c', (o) => o.cat == x)])
+        .filter(([x, c]) => c || x == fc)
+        .map(([x, c]) => it(x, x, x, fc == x, c))
+        .join('')
     $('dm').showModal()
   }
   $('mn').onclick = (e) => {
     const v = near(e, 'v')
     if (v === undefined) return
-    if (menu == 'c') fc = v
-    else {
-      by = v
-      ls('by', by)
-    }
+    fc = v
     $('dm').close()
-    redo(`[data-m=${menu}]`)
+    redo('[data-m=c]')
   }
   $('list').onclick = (e) => {
     const i = near(e, 'i')
@@ -561,7 +519,7 @@ function bind() {
     )
   const bag = (h) =>
     inSec()
-      .filter((o) => o.keep?.how == h && !o.off && !['past', 'rec'].includes(o.use))
+      .filter((o) => o.keep?.how == h && !o.off && !['past', 'idle', 'rec'].includes(o.use))
       .sort((a, b) => same(a.name, b.name))
   const KEEP = [
     ['critical', 'Sin copia se pierde', '_file'],
@@ -635,7 +593,7 @@ const shell =
 <div id="lx" hidden></div>
 <div class="top"><label class="s"><span id="gs"></span><input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="${T('Buscar apps…')}" aria-label="${T('Buscar apps')}"></label><button id="fbtn" aria-controls="flt"></button></div>
 <div id="flt"><div id="kd" role="group" aria-label="${T('Licencia')}"></div><div class="row" id="fs" role="group" aria-label="${T('Estado')}"></div><div class="pk" id="pk"></div>
-<div class="dv" id="dv" hidden><span id="dvl"></span><div id="dvs" role="group" aria-labelledby="dvl"></div></div></div><div class="cnt" id="n" role="status"></div></div>
+</div><div class="cnt" id="n" role="status"></div></div>
 <div id="list"></div>
 <dialog id="da" aria-label="${T('Detalle de la app')}"><div class="in" id="det"></div></dialog>
 <dialog id="dm" aria-label="${T('Opciones')}"><div class="in"><div class="hd"><h2 id="mt"></h2>${x()}</div><div class="mn" id="mn"></div></div></dialog>
