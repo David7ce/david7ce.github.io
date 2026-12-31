@@ -6,8 +6,7 @@
    repo (código fuente)
    ext (true: servicio en la nube de terceros; no se instala)
    use (nube: idle [desactivado]; sin él, en uso)
-     pkg     {win, mac, arch, fedora, debian, suse, nixos, flatpak, snap}: "gestor:identificador"
-             (ubuntu y mint heredan de debian: solo se ponen si cambian; "" = sin paquete)
+     pkg     {win, mac, arch, fedora, debian, suse, nixos, flatpak}: "gestor:identificador"
      status  {win, linux, mac, ios}: k disponible (por defecto en win), p a medias, x no disponible, r por revisar
      info    {linux|mac|ios: {note|alt}}   keep {how: critical|config|login, what}
      android, appstore, noplay (móvil)
@@ -72,11 +71,10 @@ const stat = (o, t = to) => {
   return ST[s] ? s : 'r'
 }
 const size = (o) => (o.mb ? (o.mb < 100 ? 'L' : o.mb <= 1000 ? 'M' : 'P') : SIZE[o.size] ? o.size : 'L')
-const nat = (o, s) => o.pkg[s] ?? (SYS[s].base ? o.pkg[SYS[s].base] : undefined)
 const pkg = (o, s = to) => {
   const x = SYS[s]
   return x.lx && s != 'nixos'
-    ? nat(o, s) || o.pkg.flatpak || ''
+    ? o.pkg[s] || o.pkg.flatpak || ''
     : o.pkg[s] || ''
 }
 const info = (o) => {
@@ -197,7 +195,7 @@ function draw() {
     $('fs').innerHTML += `<span class="split">${seg('', 'Desarrollo', T('CLI dev'), withDev, 'dev', hid)}<button data-dev="only" aria-pressed="${dev == 'only'}" aria-label="${T('Solo CLI dev')}">${T('Solo')}</button></span>`
   $('pk').innerHTML = `<button data-m="c"${fc ? ' data-on' : ''}>${svg(fc || '_all')}<span><small>${T('Categoría')}</small>${E(T(fc || 'Todas'))}</span>${svg('_c')}</button>`
   const dk = (k, n, on, i = k, t = k) =>
-    `<button data-to="${t}" aria-pressed="${on}">${ico('_' + i, '', '', SYS[i]?.img)}<span>${n}</span></button>`
+    `<button data-to="${t}" aria-pressed="${on}">${ico('_' + i)}<span>${n}</span></button>`
   const lxb = d ? dk('linux', 'Linux', !!S().lx, 'linux', distro) : ''
   const btn = (k) => dk(k, SYS[k].n, k == to)
   $('dk').innerHTML =
@@ -268,9 +266,7 @@ const one = (p) => {
     ? (to == 'nixos'
         ? 'nix profile install nixpkgs#'
         : 'NIXPKGS_ALLOW_UNFREE=1 nix profile install --impure nixpkgs#') + n
-    : m == 'snap-classic'
-      ? 'sudo snap install --classic ' + n
-      : (g[2] || g[1]) + n
+    : (g[2] || g[1]) + n
 }
 function command() {
   const g = {},
@@ -299,7 +295,6 @@ function command() {
       ? `nixpkgs.config.allowUnfree = true;\nenvironment.systemPackages = with pkgs; [\n  ${[...g.nix].join(' ')}\n];`
       : MGR.filter((x) => g[x[0]])
           .map((x) => x[1] + [...g[x[0]]].map((n) => (x[0] == 'nix' ? 'nixpkgs#' + n : n)).join(' '))
-          .concat([...(g['snap-classic'] || [])].map((n) => 'sudo snap install --classic ' + n))
           .join(' && ')
   return { c, man, skip, n }
 }
@@ -335,7 +330,7 @@ function install() {
 }
 
 /* ---------- Ficha ---------- */
-const row = (id, t, x) => `<li>${ico('_' + id, '', '', SYS[id]?.img)}<span>${t}: ${x}</span></li>`
+const row = (id, t, x) => `<li>${ico('_' + id)}<span>${t}: ${x}</span></li>`
 function detail() {
   const o = ITEMS.find((x) => x.id == cur)
   if (!o) {

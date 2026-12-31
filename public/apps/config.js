@@ -18,6 +18,15 @@ const SYS = {
     tip: 'yay cubre los repositorios oficiales y AUR.',
     flat: 'sudo pacman -S --needed flatpak'
   },
+  debian: {
+    pm: 'apt',
+    n: 'Debian',
+    s: 'dv',
+    st: 'linux',
+    lx: 1,
+    tip: 'Usa apt.',
+    flat: 'sudo apt install flatpak'
+  },
   fedora: {
     pm: 'dnf',
     n: 'Fedora',
@@ -28,36 +37,13 @@ const SYS = {
     repo: 1, // flat activa RPM Fusion: hace falta aunque no haya nada de Flatpak
     flat: 'sudo dnf install https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm'
   },
-  debian: {
-    pm: 'apt',
-    n: 'Debian',
+  nixos: {
+    pm: 'nix',
+    n: 'NixOS',
     s: 'dv',
     st: 'linux',
     lx: 1,
-    tip: 'Usa apt.',
-    flat: 'sudo apt install flatpak'
-  },
-  ubuntu: {
-    pm: 'apt',
-    n: 'Ubuntu',
-    s: 'dv',
-    st: 'linux',
-    lx: 1,
-    base: 'debian',
-    img: 'icons/ubuntu.svg',
-    tip: 'Nombres de Ubuntu 26.04. Algunas apps llegan como Snap.',
-    flat: 'sudo apt install flatpak'
-  },
-  mint: {
-    pm: 'apt',
-    n: 'Mint',
-    s: 'dv',
-    st: 'linux',
-    lx: 1,
-    base: 'debian',
-    img: 'icons/linuxmint.svg',
-    tip: 'Nombres de Linux Mint 22.3.',
-    flat: 'sudo apt install flatpak'
+    tip: 'Va en configuration.nix; después, sudo nixos-rebuild switch. Docker, VirtualBox, Steam y KDE Connect funcionan mejor activando su módulo.'
   },
   suse: {
     pm: 'zypper',
@@ -67,14 +53,6 @@ const SYS = {
     lx: 1,
     tip: 'Usa zypper.',
     flat: 'sudo zypper install flatpak'
-  },
-  nixos: {
-    pm: 'nix',
-    n: 'NixOS',
-    s: 'dv',
-    st: 'linux',
-    lx: 1,
-    tip: 'Va en configuration.nix; después, sudo nixos-rebuild switch. Docker, VirtualBox, Steam y KDE Connect funcionan mejor activando su módulo.'
   },
   web: { n: 'Web', s: 'c' },
   android: { n: 'Android', s: 'm', st: 'android', def: 'k' },
@@ -91,8 +69,7 @@ const MGR = [
   ['flatpak', 'flatpak install flathub '],
   ['brew', 'brew install '],
   ['cask', 'brew install --cask '],
-  ['nix', 'NIXPKGS_ALLOW_UNFREE=1 nix profile install --impure '],
-  ['snap', 'sudo snap install ']
+  ['nix', 'NIXPKGS_ALLOW_UNFREE=1 nix profile install --impure ']
 ]
 const REMOTE = 'flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo'
 const ST = { k: 'Disponible', p: 'A medias', x: 'No disponible', r: 'Por revisar' },
