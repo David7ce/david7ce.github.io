@@ -40,7 +40,7 @@
     "@pagefind/default-ui": "^1.6.0",
     "astro": "^7.3.5",
     "hast-util-select": "^6.0.5",
-    "node-html-parser": "^7.1.0",
+    "node-html-parser": "^9.1.0",
     "pagefind": "^1.6.0",
     "rehype-external-links": "^3.0.0",
     "unocss": "^66.15.0"
