@@ -1,6 +1,6 @@
 ---
 title: 'El código es lo fácil; lo difícil es todo lo demás'
-slug: the-code-is-the-easy-part
+slug: el-codigo-es-lo-facil
 translationKey: optimizing-ai
 publishDate: '2026-03-19'
 description: 'Cómo elegir modelos de IA, optimizar su uso e integrarlos en workflows reales. Procesos de IA, API, MCP y automatización de flujos de trabajo'
